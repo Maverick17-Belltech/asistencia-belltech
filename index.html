@@ -260,13 +260,13 @@ async function ingresar(e) {
   try {
     const r = await fetch(API + '/web/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ voucher: v, dni: d }) }).then(r => r.json());
     if (!r.ok) { err.textContent = r.mensaje || 'No pudimos ingresar.'; return; }
-    ses = { s: r.sesion, voucher: v, dni: d, nombre: r.nombre };
+    ses = { s: r.sesion, voucher: v, dni: d, nombre: r.nombre || (r.viajero && r.viajero.nombre) || '' };
     try { sessionStorage.setItem('asis_ses', JSON.stringify(ses)); } catch (_) {}
-    mostrarViaje();
+    mostrarViaje(); nuevaConversacion();
   } catch (_) { err.textContent = 'No pudimos conectar. Probá de nuevo.'; }
   finally { b.disabled = false; b.textContent = 'Ingresar'; }
 }
-function salir() { ses = null; try { sessionStorage.removeItem('asis_ses'); } catch (_) {} clearInterval(timer); mvLogin.style.display = ''; mvDatos.style.display = 'none'; }
+function salir() { const habia = !!ses; ses = null; if (habia) nuevaConversacion(); try { sessionStorage.removeItem('asis_ses'); } catch (_) {} clearInterval(timer); mvLogin.style.display = ''; mvDatos.style.display = 'none'; }
 const ETQ = { asignado: ['Asignado', 'bl'], en_camino: ['En camino', 'or'], llego: ['Llegó', 'ok'], en_atencion: ['En atención', 'ok'], turno_confirmado: ['Turno confirmado', 'bl'], agendada: ['Agendada', 'bl'], en_curso: ['En curso', 'or'], finalizada: ['Finalizada', 'ok'], finalizado: ['Finalizado', 'ok'], cancelado: ['Cancelado', 'off'], denunciado: ['Denunciado', 'bl'], en_busqueda: ['En búsqueda', 'or'], localizado: ['Localizado', 'ok'], entregado: ['Entregado', 'ok'], pendiente_comprobantes: ['Faltan comprobantes', 'wa'], en_revision: ['En revisión', 'or'], aprobado: ['Aprobado', 'ok'], rechazado: ['Rechazado', 'off'], vigente: ['Vigente', 'ok'], vencido: ['Vencido', 'off'] };
 const pill = s => { const e = ETQ[s] || [s, '']; return `<span class="pill ${e[1]}">${e[0]}</span>`; };
 const NOM = { medica: 'Asistencia médica', odontologia: 'Odontología de urgencia', medicamentos: 'Medicamentos', telemedicina: 'Telemedicina', equipaje_demora: 'Demora de equipaje', equipaje_perdida: 'Pérdida de equipaje', reintegro_max: 'Tope de reintegros', repatriacion: 'Repatriación sanitaria' };
@@ -320,13 +320,42 @@ function pedirCancelar(n, t) {
 function cerrarConfirmar() { confirmar.classList.remove('on'); }
 
 // ---------- Chat (Cognigy Webchat v3) ----------
-function conDatos(txt) { return ses ? `${txt} (Mi voucher es ${ses.voucher} y mi DNI ${ses.dni})` : txt; }
+let saludado = false, despedida = false, abierto = false, tFin = null;
+const RX_CHAU = /(chau|chao|adi[oó]s|hasta luego|nos vemos|bye|eso es todo|nada m[aá]s|me despido|buen d[ií]a para vos)/i;
+function saludo() { return ses ? `Hola${ses.nombre ? ', soy ' + ses.nombre : ''}. Mi voucher es ${ses.voucher} y mi DNI ${ses.dni}.` : 'Hola'; }
+function enviar(texto, etiqueta) { try { etiqueta ? webchat.sendMessage(texto, {}, { label: etiqueta }) : webchat.sendMessage(texto); } catch (_) {} }
 function cuandoChat(f) { webchat ? f() : pendientes.push(f); }
+// El primer mensaje de cada conversación lleva la identificación (si hay sesión), pero en pantalla se ve solo lo que pidió el viajero.
 function abrirChat(texto) {
-  document.getElementById('teaser').style.display = 'none';
-  cuandoChat(() => { try { webchat.open(); } catch (_) {} if (texto) setTimeout(() => { try { webchat.sendMessage(conDatos(texto)); } catch (_) {} }, 600); });
+  const t = document.getElementById('teaser'); if (t) t.style.display = 'none';
+  cuandoChat(() => {
+    try { webchat.open(); } catch (_) {}
+    setTimeout(() => {
+      if (!saludado) { saludado = true; enviar(texto ? (ses ? saludo() + ' ' + texto : texto) : saludo(), ses ? (texto || 'Hola 👋') : null); }
+      else if (texto) enviar(texto);
+    }, 500);
+  });
 }
-function avisarValentina(texto) { cuandoChat(() => { try { if (webchat.isOpen && webchat.isOpen()) webchat.sendMessage(conDatos(texto)); } catch (_) {} }); }
+// Cambio de viajero (ingresar / salir) o despedida: conversación nueva, sin historial del anterior.
+function nuevaConversacion() {
+  saludado = false; despedida = false; clearTimeout(tFin);
+  if (!webchat) return;
+  try { webchat.endSession(); } catch (_) {}
+  if (abierto) setTimeout(() => abrirChat(), 800);
+}
+function finalizarChat() {
+  despedida = false;
+  try { webchat.showNotification('Conversación finalizada. ¡Buen viaje! 🧳'); } catch (_) {}
+  setTimeout(() => { try { webchat.close(); } catch (_) {} abierto = false; nuevaConversacion(); }, 3000);
+}
+function eventosChat(ev) {
+  const tipo = ev && ev.type, pl = (ev && (ev.payload || ev.data)) || {};
+  if (tipo === 'webchat/open') abierto = true;
+  if (tipo === 'webchat/close' || tipo === 'webchat/minimize') abierto = false;
+  if (tipo === 'webchat/outgoing-message' && RX_CHAU.test(pl.text || '')) despedida = true;
+  if (tipo === 'webchat/incoming-message' && despedida) { clearTimeout(tFin); tFin = setTimeout(finalizarChat, 5000); }
+}
+function avisarValentina(texto) { if (webchat && abierto && saludado) enviar(texto); }
 setTimeout(() => { const t = document.getElementById('teaser'); if (t) t.style.display = 'none'; }, 12000);
 </script>
 <script src="https://github.com/Cognigy/Webchat/releases/latest/download/webchat.js"></script>
@@ -338,12 +367,13 @@ if (CFG.WEBCHAT_CONFIG_URL && typeof initWebchat === 'function') {
     settings: {
       colors: { primaryColor: CFG.PRIMARY_COLOR || '#FF6418' },
       layout: { title: (CFG.ASISTENTE || 'Valentina') + ' · ' + (CFG.MARCA || 'Asistencia Belltech'), botAvatarName: CFG.ASISTENTE || 'Valentina' },
-      behavior: { enableTypingIndicator: true, enableSTT: true, AIAgentNoticeText: 'Estás conversando con Valentina, la asistente virtual con IA de Asistencia Belltech.' },
+      behavior: { enableTypingIndicator: true, enableSTT: true, inputPlaceholder: 'Escribí tu mensaje…', renderMarkdown: true, collateStreamedOutputs: true, AIAgentNoticeText: 'Estás conversando con Valentina, la asistente virtual con IA de Asistencia Belltech.' },
       homeScreen: { enabled: false },
       widgetSettings: { disableToggleButton: true },
-      startBehavior: { startBehavior: 'injection', getStartedPayload: 'Hola', getStartedText: 'Hola' }
+      embeddingConfiguration: { disablePersistentHistory: true, useSessionStorage: true },
+      startBehavior: { startBehavior: 'none' }
     }
-  }).then(w => { webchat = w; while (pendientes.length) pendientes.shift()(); }).catch(() => {});
+  }).then(w => { webchat = w; try { w.registerAnalyticsService(eventosChat); } catch (_) {} while (pendientes.length) pendientes.shift()(); }).catch(() => {});
 }
 if (ses) mostrarViaje();
 </script>
