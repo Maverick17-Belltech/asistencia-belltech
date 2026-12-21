@@ -24,8 +24,8 @@
   .btn.line{background:#fff;color:var(--rich);border:1.5px solid #cfd6db}
   .btn.line:hover{background:var(--smoke)}
   .strip{background:var(--orange);color:#fff;font:600 13px "Open Sans",sans-serif;text-align:center;padding:7px 12px;letter-spacing:.02em}
-  header{background:var(--rich);position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(255,255,255,.06)}
-  header .wrap{display:flex;align-items:center;justify-content:space-between;height:74px}
+  header.top{background:var(--rich);position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(255,255,255,.06)}
+  header.top .wrap{display:flex;align-items:center;justify-content:space-between;height:74px}
   .brand{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none}
   .brand img{height:30px}
   .brand .sep{width:1px;height:28px;background:rgba(255,255,255,.25)}
@@ -130,7 +130,7 @@
 </head>
 <body>
 <div class="strip">DEMO · Asistencia Belltech es una marca ficticia para mostrar la plataforma · Belltech powered by NiCE</div>
-<header><div class="wrap">
+<header class="top"><div class="wrap">
   <a class="brand" href="#"><img src="assets/logo_blanco.png" alt="Belltech"><span class="sep"></span><span><b>Asistencia</b><small>Asistencia al viajero</small></span></a>
   <nav><a href="#servicios">Servicios</a><a href="#viaje">Mi viaje</a><a href="#como">Cómo funciona</a><a class="btn" href="#" onclick="abrirChat();return false">Hablar con Valentina</a></nav>
 </div></header>
