@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seguimiento · Asistencia Belltech</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="config.js?v=1"></script>
+<style>
+  :root{--rich:#111C24;--orange:#FF6418;--blue:#18B2FF;--ok:#1E9E5A;--smoke:#F2F2F2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Open Sans",Arial,sans-serif;color:#2A3640;background:var(--smoke);height:100vh;display:flex;flex-direction:column}
+  header{background:var(--rich);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 18px}
+  header .b{display:flex;align-items:center;gap:12px} header img{height:24px} header .sep{width:1px;height:22px;background:rgba(255,255,255,.25)}
+  header small{color:rgba(255,255,255,.65);font-size:12px}
+  .pw{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,.7)} .pw img{height:16px}
+  main{flex:1;display:grid;grid-template-columns:380px 1fr;min-height:0}
+  aside{background:#fff;padding:22px;overflow:auto;border-right:1px solid #e3e7ea}
+  #mapa{height:100%;min-height:340px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
+  h1{font-size:24px;color:var(--rich);margin:6px 0 4px}
+  .eta{background:var(--rich);color:#fff;padding:18px;margin:16px 0;border-left:5px solid var(--orange)}
+  .eta b{font-size:40px;font-weight:800;display:block;line-height:1}
+  .eta span{font-size:14px;color:rgba(255,255,255,.75)}
+  .prest{display:flex;gap:12px;align-items:center;padding:14px;border:1px solid #e3e7ea;margin-bottom:16px}
+  .prest .av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#ff9a5e);display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+  .prest b{display:block;color:var(--rich)} .prest small{color:#5b6670}
+  .steps{list-style:none;margin:8px 0 18px}
+  .steps li{display:flex;gap:12px;align-items:center;padding:9px 0;color:#9aa3aa;font-weight:600;font-size:15px}
+  .steps li i{width:22px;height:22px;border-radius:50%;border:2px solid #cfd6db;display:grid;place-items:center;font-style:normal;font-size:12px}
+  .steps li.done{color:var(--rich)} .steps li.done i{background:var(--ok);border-color:var(--ok);color:#fff}
+  .steps li.now{color:var(--orange)} .steps li.now i{border-color:var(--orange);background:var(--orange);color:#fff;animation:p 1.4s infinite}
+  @keyframes p{50%{box-shadow:0 0 0 6px rgba(255,100,24,.2)}}
+  .hist{font-size:13px;color:#5b6670;border-top:1px solid #eef0f2;padding-top:12px}
+  .hist div{padding:3px 0}
+  .btn{display:inline-block;background:var(--orange);color:#fff;font-weight:700;padding:12px 18px;text-decoration:none;margin:4px 0}
+  .msg{padding:30px;text-align:center;color:#5b6670}
+  .ver{font-size:11px;opacity:.5;margin-top:16px}
+  .doc{font-size:26px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+  @media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:auto 55vh}aside{border-right:0}}
+</style>
+</head>
+<body>
+<header><div class="b"><img src="assets/logo_blanco.png" alt="Belltech"><span class="sep"></span><div><b>Asistencia</b><br><small>Seguimiento en vivo</small></div></div><div class="pw">powered by <img src="assets/nice.png" alt="NiCE"></div></header>
+<main>
+  <aside id="panel"><div class="msg">Cargando el seguimiento…</div></aside>
+  <div id="mapa"></div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const CFG = window.ASIS_CONFIG || {}, API = (CFG.API_URL || '').replace(/\/$/, '');
+const t = new URLSearchParams(location.search).get('t');
+let mapa = null, mPrest = null, mPac = null, mDoc = null, linea = null, encuadrado = false;
+const PASOS = {
+  domicilio: [['asignado', 'Médico asignado'], ['en_camino', 'En camino'], ['llego', 'Llegó a tu ubicación'], ['en_atencion', 'En atención']],
+  clinica: [['turno_confirmado', 'Turno confirmado'], ['en_atencion', 'En atención']],
+  telemedicina: [['agendada', 'Videoconsulta agendada'], ['en_curso', 'En curso'], ['finalizada', 'Finalizada · receta lista']]
+};
+const icono = (html) => L.divIcon({ className: '', html, iconSize: [32, 32], iconAnchor: [16, 16] });
+function initMapa(c) {
+  mapa = L.map('mapa', { zoomControl: true }).setView([c.lat, c.lng], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(mapa);
+}
+async function cargar() {
+  if (!t) { panel.innerHTML = '<div class="msg">Falta el código de seguimiento en el link.</div>'; return; }
+  let r; try { r = await fetch(API + '/seguimiento?t=' + encodeURIComponent(t), { cache: 'no-store' }).then(x => x.json()); } catch (_) { return; }
+  if (!r.ok) { panel.innerHTML = `<div class="msg">${r.mensaje || 'No encontramos el seguimiento.'}</div>`; return; }
+  const pasos = PASOS[r.tipo] || PASOS.domicilio;
+  let idx = pasos.findIndex(p => p[0] === r.estado);
+  const cancel = r.estado === 'cancelado';
+  const titulo = r.tipo === 'telemedicina' ? 'Videoconsulta' : r.tipo === 'clinica' ? 'Turno en clínica' : 'Médico a domicilio';
+  const etaTxt = cancel ? '<b>—</b><span>El pedido fue cancelado</span>'
+    : r.eta_min > 0 ? `<b>${r.eta_min} min</b><span>${r.tipo === 'clinica' ? 'para tu turno' : r.tipo === 'telemedicina' ? 'para que empiece la videoconsulta' : 'para que llegue el médico'}</span>`
+    : `<b>${r.tipo === 'telemedicina' ? (r.estado === 'finalizada' ? '✓' : 'Ahora') : '✓'}</b><span>${(pasos[idx] || [, r.estado])[1]}</span>`;
+  panel.innerHTML = `
+    <div class="eyebrow">${titulo} · ${r.numero}</div>
+    <h1>${cancel ? 'Pedido cancelado' : (pasos[idx] || [, r.estado])[1]}</h1>
+    <div class="eta">${etaTxt}</div>
+    ${r.prestador ? `<div class="prest"><div class="av">${r.prestador.nombre.replace(/^(Dra?\.\s*)/, '').charAt(0)}</div><div><b>${r.prestador.nombre}</b><small>${r.prestador.direccion !== '-' ? r.prestador.direccion + ' · ' : ''}${r.prestador.telefono !== '-' ? r.prestador.telefono : 'Online'}</small></div></div>` : ''}
+    ${r.link_video && !cancel && r.estado !== 'finalizada' ? `<a class="btn" href="${r.link_video}" target="_blank">🎥 Entrar a la videoconsulta</a>` : ''}
+    ${r.receta ? `<div class="prest"><div class="av">℞</div><div><b>Receta digital disponible</b><small>${r.receta}</small></div></div>` : ''}
+    <ul class="steps">${pasos.map((p, i) => `<li class="${cancel ? '' : i < idx || (i === idx && i === pasos.length - 1) ? 'done' : i === idx ? 'now' : ''}"><i>${i < idx ? '✓' : i + 1}</i>${p[1]}</li>`).join('')}</ul>
+    <div class="hist"><b>Historial</b>${(r.historial || []).map(h => `<div>${h}</div>`).join('')}</div>
+    <div class="ver">Actualiza cada 5 s · ${r.hora_servidor} · página ${CFG.VERSION_PAGINA || ''} · ${r.version}</div>`;
+  if (r.tipo === 'telemedicina' || !r.paciente) { document.getElementById('mapa').innerHTML = '<div class="msg" style="padding-top:20vh">La videoconsulta es online: no hace falta mapa.<br>Entrá desde el botón cuando empiece.</div>'; return; }
+  const P = r.prestador, Pa = r.paciente;
+  if (!mapa) initMapa(Pa);
+  if (!mPac) mPac = L.marker([Pa.lat, Pa.lng], { icon: icono('<div class="doc">🏨</div>') }).addTo(mapa).bindPopup('Tu ubicación');
+  if (P && !mPrest) mPrest = L.marker([P.lat, P.lng], { icon: icono(`<div class="doc">${r.tipo === 'clinica' ? '🏥' : '🏠'}</div>`) }).addTo(mapa).bindPopup(P.nombre);
+  if (r.posicion) {
+    const pos = [r.posicion.lat, r.posicion.lng];
+    if (!mDoc) mDoc = L.marker(pos, { icon: icono('<div class="doc">🚑</div>'), zIndexOffset: 1000 }).addTo(mapa).bindPopup(P ? P.nombre : 'Médico');
+    else mDoc.setLatLng(pos);
+    if (linea) linea.setLatLngs([pos, [Pa.lat, Pa.lng]]); else linea = L.polyline([pos, [Pa.lat, Pa.lng]], { color: '#FF6418', weight: 4, dashArray: '8 8' }).addTo(mapa);
+  } else if (P && !linea) { linea = L.polyline([[P.lat, P.lng], [Pa.lat, Pa.lng]], { color: '#18B2FF', weight: 4, dashArray: '8 8' }).addTo(mapa); }
+  if (!encuadrado && P) { mapa.fitBounds([[P.lat, P.lng], [Pa.lat, Pa.lng]], { padding: [60, 60] }); encuadrado = true; }
+}
+cargar(); setInterval(cargar, 5000);
+</script>
+</body>
+</html>

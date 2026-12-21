@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Asistencia Belltech · Demo powered by NiCE</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+<script src="config.js?v=1"></script>
+<style>
+  :root{--rich:#111C24;--jet:#2A3640;--orange:#FF6418;--blue:#18B2FF;--smoke:#F2F2F2;--white:#fff;--ok:#1E9E5A;--warn:#E8A317}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Calibri,Carlito,"Open Sans",sans-serif;font-size:18px;line-height:1.55;color:var(--jet);background:var(--white);-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4,.eyebrow,.btn,nav a,label{font-family:"Open Sans",Arial,sans-serif}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  .eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--orange)}
+  .btn{display:inline-flex;align-items:center;gap:10px;background:var(--orange);color:#fff;font-weight:700;font-size:16px;padding:15px 26px;border:0;border-radius:0;text-decoration:none;cursor:pointer;transition:background .2s,transform .2s}
+  .btn:hover{background:#e5530c;transform:translateY(-1px)}
+  .btn.ghost{background:transparent;border:2px solid rgba(255,255,255,.6)}
+  .btn.ghost:hover{background:rgba(255,255,255,.08)}
+  .btn.dark{background:var(--rich)}
+  .btn.sm{padding:9px 14px;font-size:13px}
+  .btn.line{background:#fff;color:var(--rich);border:1.5px solid #cfd6db}
+  .btn.line:hover{background:var(--smoke)}
+  .strip{background:var(--orange);color:#fff;font:600 13px "Open Sans",sans-serif;text-align:center;padding:7px 12px;letter-spacing:.02em}
+  header{background:var(--rich);position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(255,255,255,.06)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:74px}
+  .brand{display:flex;align-items:center;gap:14px;color:#fff;text-decoration:none}
+  .brand img{height:30px}
+  .brand .sep{width:1px;height:28px;background:rgba(255,255,255,.25)}
+  .brand b{font:700 17px "Open Sans";letter-spacing:.01em}
+  .brand small{display:block;font:600 11px "Open Sans";color:rgba(255,255,255,.6);letter-spacing:.08em;text-transform:uppercase}
+  nav{display:flex;align-items:center;gap:28px}
+  nav a{color:rgba(255,255,255,.78);text-decoration:none;font-size:15px;font-weight:600}
+  nav a:hover{color:#fff}
+  nav .btn{padding:11px 18px;font-size:14px;color:#fff}
+  .hero{background:radial-gradient(1200px 500px at 85% -10%,rgba(255,100,24,.35),transparent 60%),radial-gradient(800px 400px at 0% 110%,rgba(24,178,255,.18),transparent 60%),var(--rich);color:#fff;padding:84px 0 92px;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+  .hero h1{font-size:52px;line-height:1.08;font-weight:800;margin:14px 0 18px;letter-spacing:-.02em}
+  .hero h1 em{font-style:normal;color:var(--orange)}
+  .hero p{font-size:20px;color:rgba(255,255,255,.82);max-width:560px}
+  .hero .ctas{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap}
+  .badges{display:flex;gap:22px;margin-top:34px;flex-wrap:wrap;font:600 14px "Open Sans";color:rgba(255,255,255,.7)}
+  .badges span::before{content:"●";color:var(--orange);margin-right:8px}
+  .phone{background:#fff;color:var(--jet);border-top:4px solid var(--orange);box-shadow:0 30px 80px rgba(0,0,0,.45);padding:18px;max-width:430px;margin-left:auto}
+  .phone .top{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #eee;margin-bottom:12px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#ff9a5e);display:grid;place-items:center;color:#fff;font:800 16px "Open Sans"}
+  .phone .top b{font:700 15px "Open Sans"} .phone .top small{display:block;font-size:12px;color:var(--ok)}
+  .msg{font-size:15px;padding:10px 13px;margin:8px 0;max-width:86%;opacity:0;transform:translateY(6px);animation:in .5s forwards}
+  .msg.u{background:var(--rich);color:#fff;margin-left:auto}
+  .msg.v{background:var(--smoke)}
+  .msg.v a{color:var(--orange);font-weight:700}
+  .msg:nth-child(2){animation-delay:.3s}.msg:nth-child(3){animation-delay:1.3s}.msg:nth-child(4){animation-delay:2.3s}.msg:nth-child(5){animation-delay:3.3s}
+  @keyframes in{to{opacity:1;transform:none}}
+  .band{background:var(--smoke);border-bottom:1px solid #e4e7ea}
+  .band .wrap{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;gap:20px;flex-wrap:wrap}
+  .band strong{font:800 20px "Open Sans";color:var(--rich)} .band strong span{color:var(--orange)}
+  .band .stats{display:flex;gap:36px;font:600 14px "Open Sans";color:#5b6670}
+  .band .stats b{display:block;font-size:22px;color:var(--rich)}
+  section{padding:84px 0}
+  .head{max-width:720px;margin-bottom:40px}
+  .head h2{font-size:38px;line-height:1.15;color:var(--rich);margin:10px 0 12px;font-weight:800;letter-spacing:-.01em}
+  .head p{color:#5b6670}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .card{border:1px solid #e3e7ea;border-top:3px solid var(--orange);padding:26px;background:#fff;display:flex;flex-direction:column;gap:10px;transition:box-shadow .2s,transform .2s}
+  .card:hover{box-shadow:0 14px 34px rgba(17,28,36,.10);transform:translateY(-2px)}
+  .card .ic{width:46px;height:46px;background:rgba(255,100,24,.1);display:grid;place-items:center;font-size:22px}
+  .card h3{font-size:20px;color:var(--rich)}
+  .card p{font-size:16px;color:#5b6670;flex:1}
+  .card .btn{align-self:flex-start;margin-top:6px}
+  #viaje{background:var(--smoke)}
+  .login{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+  .panel{background:#fff;border:1px solid #e3e7ea;padding:28px}
+  .panel h3{color:var(--rich);font-size:20px;margin-bottom:14px}
+  label{display:block;font-size:13px;font-weight:700;color:#5b6670;margin:12px 0 6px;letter-spacing:.03em;text-transform:uppercase}
+  input,select{width:100%;padding:13px 14px;font-size:17px;border:1.5px solid #cfd6db;border-radius:0;font-family:inherit}
+  input:focus{outline:none;border-color:var(--orange)}
+  .err{color:#c0392b;font-size:15px;margin-top:10px;min-height:20px}
+  .demo-list{font-size:15px}
+  .demo-list button{display:flex;justify-content:space-between;width:100%;padding:11px 12px;margin-top:8px;background:var(--smoke);border:1px solid #e3e7ea;cursor:pointer;font:600 14px "Open Sans";color:var(--rich)}
+  .demo-list button:hover{border-color:var(--orange)}
+  .demo-list small{color:#5b6670;font-weight:400}
+  .mv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+  .mv-top h3{font-size:26px;color:var(--rich)}
+  .pill{display:inline-block;font:700 12px "Open Sans";padding:4px 10px;letter-spacing:.04em;text-transform:uppercase;background:var(--rich);color:#fff}
+  .pill.ok{background:var(--ok)} .pill.off{background:#9aa3aa} .pill.or{background:var(--orange)} .pill.bl{background:var(--blue)} .pill.wa{background:var(--warn)}
+  .cols{display:grid;grid-template-columns:1fr 1.25fr;gap:22px}
+  table{width:100%;border-collapse:collapse;font-size:15px}
+  td{padding:9px 6px;border-bottom:1px solid #eef0f2} td:last-child{text-align:right;font-weight:700;color:var(--rich)}
+  .caso{border:1px solid #e3e7ea;border-left:4px solid var(--orange);padding:14px 16px;margin-bottom:12px;background:#fff}
+  .caso .t{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+  .caso .t b{font:700 16px "Open Sans";color:var(--rich)}
+  .caso .d{font-size:15px;color:#5b6670;margin:6px 0 10px}
+  .caso .acc{display:flex;gap:8px;flex-wrap:wrap}
+  .vacio{color:#5b6670;font-size:15px;padding:14px;border:1px dashed #cfd6db;text-align:center}
+  .live{font:600 12px "Open Sans";color:var(--ok)} .live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px;animation:pulse 1.6s infinite}
+  @keyframes pulse{50%{opacity:.25}}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:s}
+  .step{padding:26px;border:1px solid #e3e7ea;position:relative}
+  .step::before{counter-increment:s;content:"0" counter(s);font:800 44px "Open Sans";color:rgba(255,100,24,.18);position:absolute;right:18px;top:10px}
+  .step h4{font-size:18px;color:var(--rich);margin-bottom:8px}
+  .step p{font-size:16px;color:#5b6670}
+  .cta{background:linear-gradient(110deg,var(--orange),#ff8a3d);color:#fff;padding:56px 0}
+  .cta .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  .cta h2{font-size:32px;font-weight:800}
+  .cta .btn{background:var(--rich)}
+  footer{background:var(--rich);color:rgba(255,255,255,.65);padding:40px 0;font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  footer img{height:24px;vertical-align:middle}
+  footer a{color:#fff;cursor:pointer;text-decoration:underline}
+  .pw{display:flex;align-items:center;gap:10px;font:600 13px "Open Sans";color:rgba(255,255,255,.75)}
+  .pw img{height:20px}
+  .fab{position:fixed;right:24px;bottom:24px;z-index:60;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  .fab .bubble{background:#fff;color:var(--rich);padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);font:600 14px "Open Sans";border-left:4px solid var(--orange);max-width:260px}
+  .fab .row{display:flex;gap:10px}
+  .fab button{width:58px;height:58px;border-radius:50%;border:0;cursor:pointer;font-size:24px;color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.25);transition:transform .2s}
+  .fab button:hover{transform:scale(1.07)}
+  .fab .chat{background:var(--orange)} .fab .call{background:var(--rich)}
+  .modal{position:fixed;inset:0;background:rgba(17,28,36,.6);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .modal.on{display:flex}
+  .modal .box{background:#fff;max-width:460px;width:100%;padding:28px;border-top:4px solid var(--orange)}
+  .modal h3{color:var(--rich);margin-bottom:10px}
+  .modal .acc{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+  .ver{opacity:.5;font-size:12px}
+  @media(max-width:900px){.hero .wrap,.login,.cols{grid-template-columns:1fr}.grid,.steps{grid-template-columns:1fr}.hero h1{font-size:38px}nav a:not(.btn){display:none}.phone{margin:0}}
+  /* webchat */
+  [data-cognigy-webchat-root] [data-cognigy-webchat-toggle]{display:none!important}
+</style>
+</head>
+<body>
+<div class="strip">DEMO · Asistencia Belltech es una marca ficticia para mostrar la plataforma · Belltech powered by NiCE</div>
+<header><div class="wrap">
+  <a class="brand" href="#"><img src="assets/logo_blanco.png" alt="Belltech"><span class="sep"></span><span><b>Asistencia</b><small>Asistencia al viajero</small></span></a>
+  <nav><a href="#servicios">Servicios</a><a href="#viaje">Mi viaje</a><a href="#como">Cómo funciona</a><a class="btn" href="#" onclick="abrirChat();return false">Hablar con Valentina</a></nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <div class="eyebrow">Asistencia al viajero 24/7 · IA conversacional</div>
+    <h1>Estés donde estés, <em>Valentina</em> te resuelve el viaje.</h1>
+    <p>Un médico en tu hotel, una videoconsulta, tu valija perdida o un reintegro: lo pedís por chat o por voz y lo seguís en tiempo real.</p>
+    <div class="ctas">
+      <button class="btn" onclick="abrirChat()">💬 Chatear con Valentina</button>
+      <button class="btn ghost" onclick="llamar()">📞 Llamar ahora</button>
+    </div>
+    <div class="badges"><span>Atención inmediata</span><span>Seguimiento en mapa</span><span>Chat y voz</span></div>
+  </div>
+  <div class="phone">
+    <div class="top"><div class="avatar">V</div><div><b>Valentina</b><small>● en línea</small></div></div>
+    <div class="msg u">Estoy en Miami con fiebre, necesito un médico 🤒</div>
+    <div class="msg v">Ya te identifiqué, Juan. Te mando al Dr. Daniel Ruiz a tu hotel.</div>
+    <div class="msg v">Llega en <b>10 minutos</b>. Seguilo en vivo: <a href="#">Ver en el mapa</a></div>
+    <div class="msg u">¡Genial, gracias! 🙌</div>
+  </div>
+</div></section>
+
+<div class="band"><div class="wrap">
+  <strong>Escucha. Entiende. <span>Resuelve.</span></strong>
+  <div class="stats"><div><b>24/7</b>chat y voz</div><div><b>&lt;10 min</b>médico asignado</div><div><b>100%</b>seguimiento en línea</div></div>
+</div></div>
+
+<section id="servicios"><div class="wrap">
+  <div class="head"><div class="eyebrow">Servicios</div><h2>Todo lo que necesitás en tu viaje, con una sola conversación</h2><p>Valentina orquesta cada servicio de punta a punta: lo crea, te avisa cada cambio y te deja modificarlo o cancelarlo cuando quieras.</p></div>
+  <div class="grid">
+    <div class="card"><div class="ic">🩺</div><h3>Asistencia médica</h3><p>Médico a domicilio o turno en una clínica de la red, con el profesional en camino visible en el mapa.</p><button class="btn sm" onclick="abrirChat('Necesito un médico')">Pedir un médico</button></div>
+    <div class="card"><div class="ic">💻</div><h3>Telemedicina</h3><p>Videoconsulta inmediata desde el celular, con la receta digital al terminar.</p><button class="btn sm" onclick="abrirChat('Quiero una videoconsulta con un médico')">Iniciar videoconsulta</button></div>
+    <div class="card"><div class="ic">🧳</div><h3>Equipaje perdido o demorado</h3><p>Denunciás la valija en un minuto y te calculamos la indemnización por cada tramo de demora.</p><button class="btn sm" onclick="abrirChat('Se me perdió la valija')">Denunciar equipaje</button></div>
+    <div class="card"><div class="ic">🧾</div><h3>Reintegros</h3><p>Pediste un gasto de tu bolsillo: subís la foto del comprobante y lo validamos contra tu plan.</p><button class="btn sm" onclick="abrirChat('Quiero pedir un reintegro de gastos')">Pedir reintegro</button></div>
+    <div class="card"><div class="ic">🛡️</div><h3>Mi plan y coberturas</h3><p>Consultá tu voucher, fechas del viaje, topes de cobertura y el estado de tus casos.</p><button class="btn sm" onclick="abrirChat('¿Qué cubre mi plan?')">Consultar mi plan</button></div>
+    <div class="card"><div class="ic">🎧</div><h3>Hablar con una persona</h3><p>Si lo preferís, Valentina te deriva con un agente con todo el contexto de tu caso.</p><button class="btn sm" onclick="abrirChat('Quiero hablar con una persona')">Hablar con un agente</button></div>
+  </div>
+</div></section>
+
+<section id="viaje"><div class="wrap">
+  <div class="head"><div class="eyebrow">Mi viaje</div><h2>Tu viaje y tus casos, en vivo</h2><p>Ingresá con tu voucher y DNI. Todo lo que hagas con Valentina aparece acá al instante.</p></div>
+  <div id="mvLogin" class="login">
+    <div class="panel">
+      <h3>Ingresar</h3>
+      <form onsubmit="ingresar(event)">
+        <label for="fv">Número de voucher</label><input id="fv" placeholder="BT-100001" autocomplete="off" required>
+        <label for="fd">DNI</label><input id="fd" placeholder="30123456" inputmode="numeric" autocomplete="off" required>
+        <div class="err" id="ferr"></div>
+        <button class="btn" type="submit" id="fbtn">Ingresar</button>
+      </form>
+    </div>
+    <div class="panel demo-list">
+      <h3>Viajeros de demo</h3>
+      <button onclick="usarDemo('BT-100001','30123456')"><span>Juan Pérez · Premium</span><small>Miami · BT-100001 · 30123456</small></button>
+      <button onclick="usarDemo('BT-100002','28555777')"><span>María Gómez · Plus</span><small>Madrid · BT-100002 · 28555777</small></button>
+      <button onclick="usarDemo('BT-100003','33444888')"><span>Lucas Fernández · Elite</span><small>Roma · BT-100003 · 33444888</small></button>
+      <button onclick="usarDemo('BT-100004','35111222')"><span>Sofía Martínez · Esencial</span><small>Río · BT-100004 · voucher vencido</small></button>
+    </div>
+  </div>
+  <div id="mvDatos" style="display:none">
+    <div class="mv-top">
+      <div><div class="eyebrow" id="mvPlan">Plan</div><h3 id="mvNombre">Hola</h3><div id="mvViaje" style="color:#5b6670"></div></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="live">En vivo</span><button class="btn sm" onclick="abrirChat()">Hablar con Valentina</button><button class="btn sm line" onclick="salir()">Salir</button></div>
+    </div>
+    <div class="cols">
+      <div class="panel"><h3>Coberturas</h3><table id="mvCob"></table></div>
+      <div class="panel"><h3>Mis casos</h3><div id="mvCasos"></div></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="como"><div class="wrap">
+  <div class="head"><div class="eyebrow">Cómo funciona</div><h2>Una conversación, cero formularios</h2></div>
+  <div class="steps">
+    <div class="step"><h4>Contale qué pasó</h4><p>Por chat o por voz, en tus palabras. Valentina te identifica con tu voucher y DNI.</p></div>
+    <div class="step"><h4>Valentina lo resuelve</h4><p>Asigna el prestador, agenda la videoconsulta, registra la denuncia o inicia el reintegro.</p></div>
+    <div class="step"><h4>Seguilo en vivo</h4><p>Recibís el link al mapa, ves cada cambio en Mi viaje y podés modificar o cancelar cuando quieras.</p></div>
+  </div>
+</div></section>
+
+<div class="cta"><div class="wrap"><h2>¿Estás de viaje y necesitás ayuda?</h2><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" onclick="abrirChat()">💬 Escribile a Valentina</button><button class="btn" onclick="llamar()">📞 Llamar</button></div></div></div>
+
+<footer><div class="wrap">
+  <div><img src="assets/logo_blanco.png" alt="Belltech"> &nbsp; Asistencia Belltech · Demo de Belltech · <a onclick="document.getElementById('guia').classList.add('on')">Guía del presentador</a> · <span class="ver" id="ver"></span></div>
+  <div class="pw">powered by <img src="assets/nice.png" alt="NiCE"></div>
+</div></footer>
+
+<div class="fab" id="fab">
+  <div class="bubble" id="teaser">¡Hola! Soy Valentina 👋 ¿Te ayudo con tu viaje?</div>
+  <div class="row"><button class="call" title="Llamar a Valentina" onclick="llamar()">📞</button><button class="chat" title="Chatear con Valentina" onclick="abrirChat()">💬</button></div>
+</div>
+
+<div class="modal" id="confirmar"><div class="box">
+  <h3 id="cfT">¿Cancelar el caso?</h3><p id="cfD" style="color:#5b6670"></p>
+  <div class="acc"><button class="btn line" onclick="cerrarConfirmar()">Cancelar</button><button class="btn" id="cfOk">Confirmar</button></div>
+</div></div>
+
+<div class="modal" id="guia"><div class="box" style="max-width:620px">
+  <h3>Guía del presentador</h3>
+  <ol style="padding-left:20px;font-size:16px;color:#5b6670">
+    <li>Ingresá en <b>Mi viaje</b> con Juan Pérez (BT-100001 / 30123456).</li>
+    <li>Abrí el chat: “Estoy en Miami con fiebre, necesito un médico”. Valentina pide voucher y DNI y asigna al Dr. Daniel Ruiz.</li>
+    <li>Abrí <b>Seguir en el mapa</b>: el médico se acerca y llega en 10 minutos.</li>
+    <li>Pedí una videoconsulta: se abre una sala real de video.</li>
+    <li>“Se me perdió la valija, vuelo AA 900”: denuncia con indemnización por tramos de 8 h.</li>
+    <li>“Quiero el reintegro de USD 120 de farmacia”: subís el comprobante desde el link.</li>
+    <li>Cancelá algo desde <b>Mi viaje</b> o pedile a Valentina hablar con una persona.</li>
+  </ol>
+  <div class="acc"><button class="btn" onclick="document.getElementById('guia').classList.remove('on')">Cerrar</button></div>
+</div></div>
+
+<script>
+const CFG = window.ASIS_CONFIG || {};
+const API = (CFG.API_URL || '').replace(/\/$/, '');
+document.getElementById('ver').textContent = 'página ' + (CFG.VERSION_PAGINA || '');
+let ses = null; try { ses = JSON.parse(sessionStorage.getItem('asis_ses') || 'null'); } catch (_) {}
+let webchat = null, pendientes = [], timer = null;
+
+// ---------- Mi viaje ----------
+function usarDemo(v, d) { document.getElementById('fv').value = v; document.getElementById('fd').value = d; document.getElementById('fv').scrollIntoView({ block: 'center' }); }
+async function ingresar(e) {
+  e.preventDefault();
+  const v = fv.value.trim().toUpperCase(), d = fd.value.replace(/\D/g, ''), err = document.getElementById('ferr'), b = document.getElementById('fbtn');
+  err.textContent = ''; b.disabled = true; b.textContent = 'Ingresando…';
+  try {
+    const r = await fetch(API + '/web/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ voucher: v, dni: d }) }).then(r => r.json());
+    if (!r.ok) { err.textContent = r.mensaje || 'No pudimos ingresar.'; return; }
+    ses = { s: r.sesion, voucher: v, dni: d, nombre: r.nombre };
+    try { sessionStorage.setItem('asis_ses', JSON.stringify(ses)); } catch (_) {}
+    mostrarViaje();
+  } catch (_) { err.textContent = 'No pudimos conectar. Probá de nuevo.'; }
+  finally { b.disabled = false; b.textContent = 'Ingresar'; }
+}
+function salir() { ses = null; try { sessionStorage.removeItem('asis_ses'); } catch (_) {} clearInterval(timer); mvLogin.style.display = ''; mvDatos.style.display = 'none'; }
+const ETQ = { asignado: ['Asignado', 'bl'], en_camino: ['En camino', 'or'], llego: ['Llegó', 'ok'], en_atencion: ['En atención', 'ok'], turno_confirmado: ['Turno confirmado', 'bl'], agendada: ['Agendada', 'bl'], en_curso: ['En curso', 'or'], finalizada: ['Finalizada', 'ok'], finalizado: ['Finalizado', 'ok'], cancelado: ['Cancelado', 'off'], denunciado: ['Denunciado', 'bl'], en_busqueda: ['En búsqueda', 'or'], localizado: ['Localizado', 'ok'], entregado: ['Entregado', 'ok'], pendiente_comprobantes: ['Faltan comprobantes', 'wa'], en_revision: ['En revisión', 'or'], aprobado: ['Aprobado', 'ok'], rechazado: ['Rechazado', 'off'], vigente: ['Vigente', 'ok'], vencido: ['Vencido', 'off'] };
+const pill = s => { const e = ETQ[s] || [s, '']; return `<span class="pill ${e[1]}">${e[0]}</span>`; };
+const NOM = { medica: 'Asistencia médica', odontologia: 'Odontología de urgencia', medicamentos: 'Medicamentos', telemedicina: 'Telemedicina', equipaje_demora: 'Demora de equipaje', equipaje_perdida: 'Pérdida de equipaje', reintegro_max: 'Tope de reintegros', repatriacion: 'Repatriación sanitaria' };
+const usd = n => n ? 'USD ' + Number(n).toLocaleString('es-AR') : 'Incluida';
+const cerrado = s => ['cancelado', 'finalizado', 'finalizada', 'entregado', 'aprobado', 'rechazado', 'pagado'].includes(s);
+async function mostrarViaje() {
+  if (!ses) return;
+  mvLogin.style.display = 'none'; mvDatos.style.display = '';
+  await refrescar(); clearInterval(timer); timer = setInterval(refrescar, 5000);
+}
+let ultimo = '';
+async function refrescar() {
+  if (!ses) return;
+  try {
+    const r = await fetch(API + '/web/viaje?s=' + encodeURIComponent(ses.s), { cache: 'no-store' }).then(r => r.json());
+    if (!r.ok) { if (r.codigo === 'SESION_INVALIDA') salir(); return; }
+    const firma = JSON.stringify([r.voucher, r.historial]); if (firma === ultimo) return; ultimo = firma;
+    mvPlan.innerHTML = 'Plan ' + r.voucher.plan + ' · ' + pill(r.voucher.estado);
+    mvNombre.textContent = 'Hola, ' + r.viajero.nombre;
+    mvViaje.textContent = r.voucher.destino + ' · del ' + r.voucher.desde + ' al ' + r.voucher.hasta + ' · Voucher ' + r.voucher.numero;
+    mvCob.innerHTML = r.coberturas.map(c => `<tr><td>${NOM[c.tipo] || c.tipo}</td><td>${usd(c.tope)}</td></tr>`).join('');
+    const h = r.historial, items = [];
+    h.pedidos.forEach(p => items.push({ n: p.numero, t: p.tipo === 'telemedicina' ? 'Videoconsulta' : (p.tipo === 'clinica' ? 'Turno en clínica' : 'Médico a domicilio'), e: p.estado,
+      d: (p.prestador ? p.prestador.nombre : '') + (p.eta_min ? ' · llega en ' + p.eta_min + ' min' : ''),
+      a: [p.link_seguimiento && !cerrado(p.estado) && p.tipo !== 'telemedicina' ? `<a class="btn sm" href="${p.link_seguimiento}" target="_blank">📍 Seguir en el mapa</a>` : '',
+          p.link_video && !cerrado(p.estado) ? `<a class="btn sm" href="${p.link_video}" target="_blank">🎥 Entrar a la videoconsulta</a>` : '',
+          p.receta ? `<span class="pill ok">Receta digital lista</span>` : ''] }));
+    h.equipaje.forEach(e => items.push({ n: e.numero, t: 'Equipaje ' + (e.tipo === 'perdida' ? 'perdido' : 'demorado'), e: e.estado,
+      d: `${e.aerolinea} ${e.vuelo}${e.pir ? ' · PIR ' + e.pir : ''} · ${e.tipo === 'demora' ? 'Indemnización USD ' + e.indemnizacion + ' (' + e.tramos + ' tramos)' : 'Cobertura hasta USD ' + e.topePerdida}`, a: [] }));
+    h.reintegros.forEach(x => items.push({ n: x.numero, t: 'Reintegro · ' + x.concepto, e: x.estado,
+      d: 'USD ' + x.monto + (x.monto_aprobado ? ' · aprobado USD ' + x.monto_aprobado : ''),
+      a: [x.estado === 'pendiente_comprobantes' && x.link_fotos ? `<a class="btn sm" href="${x.link_fotos}" target="_blank">📷 Subir comprobantes</a>` : ''] }));
+    items.sort((a, b) => cerrado(a.e) - cerrado(b.e) || b.n.localeCompare(a.n, undefined, { numeric: true }));
+    mvCasos.innerHTML = items.length ? items.map(i => `<div class="caso" style="${cerrado(i.e) ? 'opacity:.6;border-left-color:#9aa3aa' : ''}">
+      <div class="t"><b>${i.t} · ${i.n}</b>${pill(i.e)}</div><div class="d">${i.d}</div>
+      <div class="acc">${i.a.join('')}${!cerrado(i.e) ? `<button class="btn sm line" onclick="pedirCancelar('${i.n}','${i.t}')">Cancelar</button>` : ''}</div></div>`).join('')
+      : '<div class="vacio">Todavía no tenés casos. Pedile algo a Valentina y aparece acá al instante.</div>';
+  } catch (_) {}
+}
+function pedirCancelar(n, t) {
+  cfT.textContent = '¿Cancelar ' + t + ' ' + n + '?';
+  cfD.textContent = 'Valentina se entera al instante y te lo confirma.';
+  cfOk.onclick = async () => {
+    cfOk.disabled = true;
+    try { await fetch(API + '/web/cancelar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s: ses.s, numero: n, motivo: 'Cancelado desde la web' }) }); } catch (_) {}
+    cfOk.disabled = false; cerrarConfirmar(); ultimo = ''; refrescar();
+    avisarValentina('Acabo de cancelar el caso ' + n + ' desde la web.');
+  };
+  confirmar.classList.add('on');
+}
+function cerrarConfirmar() { confirmar.classList.remove('on'); }
+
+// ---------- Chat (Cognigy Webchat v3) ----------
+function conDatos(txt) { return ses ? `${txt} (Mi voucher es ${ses.voucher} y mi DNI ${ses.dni})` : txt; }
+function cuandoChat(f) { webchat ? f() : pendientes.push(f); }
+function abrirChat(texto) {
+  document.getElementById('teaser').style.display = 'none';
+  cuandoChat(() => { try { webchat.open(); } catch (_) {} if (texto) setTimeout(() => { try { webchat.sendMessage(conDatos(texto)); } catch (_) {} }, 600); });
+}
+function avisarValentina(texto) { cuandoChat(() => { try { if (webchat.isOpen && webchat.isOpen()) webchat.sendMessage(conDatos(texto)); } catch (_) {} }); }
+setTimeout(() => { const t = document.getElementById('teaser'); if (t) t.style.display = 'none'; }, 12000);
+</script>
+<script src="https://github.com/Cognigy/Webchat/releases/latest/download/webchat.js"></script>
+<script>
+if (CFG.WEBCHAT_CONFIG_URL && typeof initWebchat === 'function') {
+  initWebchat(CFG.WEBCHAT_CONFIG_URL, {
+    userId: ses ? 'viajero-' + ses.dni : 'anon-' + Math.random().toString(36).slice(2, 10),
+    sessionId: 'web-' + Date.now(),
+    settings: {
+      colors: { primaryColor: CFG.PRIMARY_COLOR || '#FF6418' },
+      layout: { title: (CFG.ASISTENTE || 'Valentina') + ' · ' + (CFG.MARCA || 'Asistencia Belltech'), botAvatarName: CFG.ASISTENTE || 'Valentina' },
+      behavior: { enableTypingIndicator: true, enableSTT: true, AIAgentNoticeText: 'Estás conversando con Valentina, la asistente virtual con IA de Asistencia Belltech.' },
+      homeScreen: { enabled: false },
+      widgetSettings: { disableToggleButton: true },
+      startBehavior: { startBehavior: 'injection', getStartedPayload: 'Hola', getStartedText: 'Hola' }
+    }
+  }).then(w => { webchat = w; while (pendientes.length) pendientes.shift()(); }).catch(() => {});
+}
+if (ses) mostrarViaje();
+</script>
+
+<!-- ---------- Click to Call (widget oficial de Cognigy) ---------- -->
+<script src="https://github.com/Cognigy/click-to-call-widget/releases/latest/download/webRTCWidget.js"></script>
+<script>
+let enLlamada = false;
+async function llamar() {
+  const VOICE = CFG.VOICE_ENDPOINT_URL;
+  if (enLlamada || !window.initWebRTCWidget || !VOICE) return;
+  enLlamada = true; document.getElementById('fab').style.display = 'none';
+  try { if (webchat && webchat.isOpen && webchat.isOpen()) webchat.close(); } catch (_) {}
+  const opts = { userId: ses ? 'viajero-' + ses.dni : 'anon-' + Math.random().toString(36).slice(2, 10) };
+  const fin = () => { setTimeout(() => { try { window.destroyWebRTCWidget && window.destroyWebRTCWidget(); } catch (_) {} enLlamada = false; document.getElementById('fab').style.display = ''; }, 3000); };
+  try {
+    const widget = await window.initWebRTCWidget(VOICE, opts);
+    widget.on('newRTCSession', s => ['terminated', 'failed', 'ended'].forEach(ev => { try { s.on(ev, fin); } catch (_) {} }));
+    let n = 0; const t = setInterval(() => { const b = document.querySelector('.webrtc_widget_call_button'); if (b) { clearInterval(t); b.click(); } else if (++n > 40) clearInterval(t); }, 250);
+    let visto = false; const w = setInterval(() => { const e = document.querySelector('.webrtc_widget_end_call_button'); if (e) visto = true; else if (visto) { clearInterval(w); fin(); } }, 500);
+    setTimeout(() => { if (!visto) { clearInterval(w); fin(); } }, 45000);
+  } catch (_) { fin(); }
+}
+</script>
+</body>
+</html>
