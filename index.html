@@ -254,6 +254,10 @@
     <tr><td style="padding:4px 0"><b>Mendoza</b> (Valeria)</td><td>Park Hyatt Mendoza · Diplomatic Hotel</td></tr>
     <tr><td style="padding:4px 0"><b>Buenos Aires</b> (Diego)</td><td>Alvear Palace Hotel · Castelar Hotel</td></tr>
   </table>
+  <h3 style="margin-top:18px">Restaurar la demo</h3>
+  <p style="font-size:14px;color:#5b6670;margin-bottom:8px">Borra todos los casos (médicos, videoconsultas, equipaje, reintegros) y su historial, para empezar de cero. Viajeros, vouchers, coberturas y prestadores quedan igual.</p>
+  <div style="display:flex;gap:8px;align-items:center"><input id="rpin" type="password" placeholder="PIN del presentador" autocomplete="off" style="flex:1;padding:11px 12px;border:1.5px solid #cfd6db;font:inherit;font-size:15px"><button class="btn" id="rbtn" onclick="restaurarDemo()">⟲ Restaurar demo</button></div>
+  <div id="rmsg" style="font-size:14px;margin-top:8px;color:#5b6670"></div>
   <div class="acc"><button class="btn" onclick="document.getElementById('guia').classList.remove('on')">Cerrar</button></div>
 </div></div>
 
@@ -331,6 +335,21 @@ function pedirCancelar(n, t) {
   confirmar.classList.add('on');
 }
 function cerrarConfirmar() { confirmar.classList.remove('on'); }
+
+// ---------- Restaurar demo (Guía del presentador) ----------
+let rArmado = null;
+async function restaurarDemo() {
+  const pin = rpin.value.trim(), b = document.getElementById('rbtn');
+  if (!pin) { rmsg.textContent = 'Ingresá el PIN del presentador.'; return; }
+  if (!rArmado) { b.textContent = '¿Seguro? Tocá de nuevo'; rmsg.textContent = 'Se van a borrar todos los casos de la demo.'; rArmado = setTimeout(() => { rArmado = null; b.textContent = '⟲ Restaurar demo'; rmsg.textContent = ''; }, 6000); return; }
+  clearTimeout(rArmado); rArmado = null; b.disabled = true; b.textContent = 'Restaurando…';
+  try {
+    const r = await fetch(API + '/web/restaurar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) }).then(x => x.json());
+    if (r.ok) { const n = Object.values(r.borrados || {}).reduce((a, x) => a + x, 0); rmsg.textContent = '✓ ' + r.mensaje + ' (' + n + ' registros borrados)'; rpin.value = ''; salir(); nuevaConversacion(); }
+    else rmsg.textContent = r.mensaje || 'No se pudo restaurar.';
+  } catch (_) { rmsg.textContent = 'No pudimos conectar. Probá de nuevo.'; }
+  b.disabled = false; b.textContent = '⟲ Restaurar demo';
+}
 
 // ---------- Chat (Cognigy Webchat v3) ----------
 let saludado = false, despedida = false, abierto = false, tFin = null;
