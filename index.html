@@ -190,6 +190,9 @@
       <button onclick="usarDemo('BT-100002','28555777')"><span>María Gómez · Plus</span><small>Madrid · BT-100002 · 28555777</small></button>
       <button onclick="usarDemo('BT-100003','33444888')"><span>Lucas Fernández · Elite</span><small>Roma · BT-100003 · 33444888</small></button>
       <button onclick="usarDemo('BT-100004','35111222')"><span>Sofía Martínez · Esencial</span><small>Río · BT-100004 · voucher vencido</small></button>
+      <button onclick="usarDemo('BT-100005','32111444')"><span>Martín López · Plus</span><small>Bariloche · BT-100005 · 32111444</small></button>
+      <button onclick="usarDemo('BT-100006','34777888')"><span>Valeria Domínguez · Premium</span><small>Mendoza · BT-100006 · 34777888</small></button>
+      <button onclick="usarDemo('BT-100007','29444555')"><span>Diego Romero · Esencial</span><small>Buenos Aires · BT-100007 · 29444555</small></button>
     </div>
   </div>
   <div id="mvDatos" style="display:none">
@@ -230,7 +233,7 @@
   <div class="acc"><button class="btn line" onclick="cerrarConfirmar()">Cancelar</button><button class="btn" id="cfOk">Confirmar</button></div>
 </div></div>
 
-<div class="modal" id="guia"><div class="box" style="max-width:620px">
+<div class="modal" id="guia"><div class="box" style="max-width:680px;max-height:86vh;overflow:auto">
   <h3>Guía del presentador</h3>
   <ol style="padding-left:20px;font-size:16px;color:#5b6670">
     <li>Ingresá en <b>Mi viaje</b> con Juan Pérez (BT-100001 / 30123456).</li>
@@ -241,6 +244,16 @@
     <li>“Quiero el reintegro de USD 120 de farmacia”: subís el comprobante desde el link.</li>
     <li>Cancelá algo desde <b>Mi viaje</b> o pedile a Valentina hablar con una persona.</li>
   </ol>
+  <h3 style="margin-top:18px">¿Dónde estás? Decile a Valentina uno de estos hoteles</h3>
+  <p style="font-size:14px;color:#5b6670;margin-bottom:8px">El mapa ubica el hotel exacto. Si das otra dirección, se busca en el mapa y, si no se encuentra cerca, se usa el primer hotel de la ciudad.</p>
+  <table style="width:100%;font-size:14px;border-collapse:collapse">
+    <tr><td style="padding:4px 0"><b>Miami</b> (Juan)</td><td>Hyatt Regency Miami · JW Marriott Marquis Miami · Kimpton EPIC Hotel</td></tr>
+    <tr><td style="padding:4px 0"><b>Madrid</b> (María)</td><td>Hotel Riu Plaza España · Hotel Wellington · Hotel Catalonia Gran Vía</td></tr>
+    <tr><td style="padding:4px 0"><b>Roma</b> (Lucas)</td><td>Hotel Quirinale · Hotel Artemide</td></tr>
+    <tr><td style="padding:4px 0"><b>Bariloche</b> (Martín)</td><td>Hotel Edelweiss · Hotel Panamericano · Llao Llao (25 km: el recorrido más largo)</td></tr>
+    <tr><td style="padding:4px 0"><b>Mendoza</b> (Valeria)</td><td>Park Hyatt Mendoza · Diplomatic Hotel</td></tr>
+    <tr><td style="padding:4px 0"><b>Buenos Aires</b> (Diego)</td><td>Alvear Palace Hotel · Castelar Hotel</td></tr>
+  </table>
   <div class="acc"><button class="btn" onclick="document.getElementById('guia').classList.remove('on')">Cerrar</button></div>
 </div></div>
 
