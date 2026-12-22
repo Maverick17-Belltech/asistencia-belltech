@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asistencia Belltech · Demo powered by NiCE</title>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
-<script src="config.js?v=1"></script>
+<script src="config.js?v=2"></script>
 <style>
   :root{--rich:#111C24;--jet:#2A3640;--orange:#FF6418;--blue:#18B2FF;--smoke:#F2F2F2;--white:#fff;--ok:#1E9E5A;--warn:#E8A317}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -220,7 +220,7 @@
 <div class="cta"><div class="wrap"><h2>¿Estás de viaje y necesitás ayuda?</h2><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" onclick="abrirChat()">💬 Escribile a Valentina</button><button class="btn" onclick="llamar()">📞 Llamar</button></div></div></div>
 
 <footer><div class="wrap">
-  <div><img src="assets/logo_blanco.png" alt="Belltech"> &nbsp; Asistencia Belltech · Demo de Belltech · <a onclick="document.getElementById('guia').classList.add('on')">Guía del presentador</a> · <span class="ver" id="ver"></span></div>
+  <div><img src="assets/logo_blanco.png" alt="Belltech"> &nbsp; Asistencia Belltech · Demo de Belltech · <a onclick="document.getElementById('guia').classList.add('on')">Guía del presentador</a> · <a href="" id="lnkVivo" target="_blank" rel="noopener">Valentina en vivo</a> · <span class="ver" id="ver"></span></div>
   <div class="pw">powered by <img src="assets/nice.png" alt="NiCE"></div>
 </div></footer>
 
@@ -265,6 +265,7 @@
 <script>
 const CFG = window.ASIS_CONFIG || {};
 const API = (CFG.API_URL || '').replace(/\/$/, '');
+try { document.getElementById('lnkVivo').href = API + '/dashboard'; } catch (_) {}
 document.getElementById('ver').textContent = 'página ' + (CFG.VERSION_PAGINA || '');
 let ses = null; try { ses = JSON.parse(sessionStorage.getItem('asis_ses') || 'null'); } catch (_) {}
 let webchat = null, pendientes = [], timer = null;
@@ -371,7 +372,7 @@ function abrirChat(texto) {
 }
 // Cambio de viajero (ingresar / salir) o despedida: conversación nueva, sin historial del anterior.
 function nuevaConversacion() {
-  saludado = false; despedida = false; clearTimeout(tFin);
+  saludado = false; despedida = false; clearTimeout(tFin); chatFin();
   if (!webchat) return;
   try { webchat.endSession(); } catch (_) {}
   if (abierto) setTimeout(() => abrirChat(), 800);
@@ -381,8 +382,26 @@ function finalizarChat() {
   try { webchat.showNotification('Conversación finalizada. ¡Buen viaje! 🧳'); } catch (_) {}
   setTimeout(() => { try { webchat.close(); } catch (_) {} abierto = false; nuevaConversacion(); }, 3000);
 }
+// v1.4: registro de conversaciones para el tablero "Valentina en vivo" (sin textos; solo id, canal y cantidad de mensajes)
+const CONV = { chat: null, chatMsgs: 0, ultimo: 0, hb: null, voz: null, vozHb: null };
+function conv(id, evento, mensajes) {
+  if (!API || !id) return;
+  const body = JSON.stringify({ id, evento, mensajes: mensajes || 0, usuario: ses ? ses.nombre : '', dni: ses ? ses.dni : '' });
+  try { if (evento === 'fin' && navigator.sendBeacon) { navigator.sendBeacon(API + '/web/conv', body); return; } } catch (_) {}
+  fetch(API + '/web/conv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+}
+function chatActivo(forzar) {
+  if (!CONV.chat) { CONV.chat = 'chat-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); CONV.chatMsgs = 0; }
+  const ahora = Date.now();
+  if (forzar || ahora - CONV.ultimo > 5000) { CONV.ultimo = ahora; conv(CONV.chat, 'act', CONV.chatMsgs); }
+  clearInterval(CONV.hb); CONV.hb = setInterval(() => { if (abierto && CONV.chat) conv(CONV.chat, 'act', CONV.chatMsgs); else clearInterval(CONV.hb); }, 30000);
+}
+function chatFin() { if (CONV.chat) conv(CONV.chat, 'fin', CONV.chatMsgs); clearInterval(CONV.hb); CONV.chat = null; CONV.chatMsgs = 0; }
+window.addEventListener('pagehide', () => { chatFin(); if (CONV.voz) conv(CONV.voz, 'fin'); });
 function eventosChat(ev) {
   const tipo = ev && ev.type, pl = (ev && (ev.payload || ev.data)) || {};
+  if (tipo === 'webchat/open') chatActivo(true);
+  if (tipo === 'webchat/outgoing-message' || tipo === 'webchat/incoming-message') { CONV.chatMsgs++; chatActivo(false); }
   if (tipo === 'webchat/open') abierto = true;
   if (tipo === 'webchat/close' || tipo === 'webchat/minimize') abierto = false;
   if (tipo === 'webchat/outgoing-message' && RX_CHAU.test(pl.text || '')) despedida = true;
@@ -423,7 +442,8 @@ async function llamar() {
   const opts = { userId: ses ? 'viajero-' + ses.dni : 'anon-' + Math.random().toString(36).slice(2, 10) };
   // v1.3: si hay sesión, la página avisa a la API que este viajero va a llamar; Valentina lo identifica sin pedirle datos
   if (ses) { try { await fetch(API + '/web/llamada', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s: ses.s }) }); } catch (_) {} }
-  const fin = () => { setTimeout(() => { try { window.destroyWebRTCWidget && window.destroyWebRTCWidget(); } catch (_) {} enLlamada = false; document.getElementById('fab').style.display = ''; }, 3000); };
+  CONV.voz = 'voz-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); conv(CONV.voz, 'act'); clearInterval(CONV.vozHb); CONV.vozHb = setInterval(() => conv(CONV.voz, 'act'), 20000);
+  const fin = () => { if (CONV.voz) { conv(CONV.voz, 'fin'); CONV.voz = null; } clearInterval(CONV.vozHb); setTimeout(() => { try { window.destroyWebRTCWidget && window.destroyWebRTCWidget(); } catch (_) {} enLlamada = false; document.getElementById('fab').style.display = ''; }, 3000); };
   try {
     const widget = await window.initWebRTCWidget(VOICE, opts);
     widget.on('newRTCSession', s => ['terminated', 'failed', 'ended'].forEach(ev => { try { s.on(ev, fin); } catch (_) {} }));
