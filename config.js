@@ -12,5 +12,5 @@ window.ASIS_CONFIG = {
   ASISTENTE: "Valentina",
   MARCA: "Asistencia Belltech",
   PRIMARY_COLOR: "#FF6418",
-  VERSION_PAGINA: "v1.2"
+  VERSION_PAGINA: "v1.3"
 };

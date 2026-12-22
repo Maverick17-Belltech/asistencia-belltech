@@ -51,7 +51,7 @@
 <script>
 const CFG = window.ASIS_CONFIG || {}, API = (CFG.API_URL || '').replace(/\/$/, '');
 const t = new URLSearchParams(location.search).get('t');
-let mapa = null, mPrest = null, mPac = null, mDoc = null, linea = null, encuadrado = false;
+let mapa = null, mPrest = null, mPac = null, mDoc = null;
 const PASOS = {
   domicilio: [['asignado', 'Médico asignado'], ['en_camino', 'En camino'], ['llego', 'Llegó a tu ubicación'], ['en_atencion', 'En atención']],
   clinica: [['turno_confirmado', 'Turno confirmado'], ['en_atencion', 'En atención']],
@@ -76,7 +76,7 @@ async function cargar() {
   panel.innerHTML = `
     <div class="eyebrow">${titulo} · ${r.numero}</div>
     <h1>${cancel ? 'Pedido cancelado' : (pasos[idx] || [, r.estado])[1]}</h1>
-    <div class="eta">${etaTxt}</div>
+    <div class="eta">${etaTxt}<small id="km" style="display:block;margin-top:6px;font-size:13px;color:rgba(255,255,255,.6)"></small></div>
     ${r.prestador ? `<div class="prest"><div class="av">${r.prestador.nombre.replace(/^(Dra?\.\s*)/, '').charAt(0)}</div><div><b>${r.prestador.nombre}</b><small>${r.prestador.direccion !== '-' ? r.prestador.direccion + ' · ' : ''}${r.prestador.telefono !== '-' ? r.prestador.telefono : 'Online'}</small></div></div>` : ''}
     ${r.link_video && !cancel && r.estado !== 'finalizada' ? `<a class="btn" href="${r.link_video}" target="_blank">🎥 Entrar a la videoconsulta</a>` : ''}
     ${r.receta ? `<div class="prest"><div class="av">℞</div><div><b>Receta digital disponible</b><small>${r.receta}</small></div></div>` : ''}
@@ -88,13 +88,51 @@ async function cargar() {
   if (!mapa) initMapa(Pa);
   if (!mPac) mPac = L.marker([Pa.lat, Pa.lng], { icon: icono('<div class="doc">🏨</div>') }).addTo(mapa).bindPopup('Tu ubicación');
   if (P && !mPrest) mPrest = L.marker([P.lat, P.lng], { icon: icono(`<div class="doc">${r.tipo === 'clinica' ? '🏥' : '🏠'}</div>`) }).addTo(mapa).bindPopup(P.nombre);
-  if (r.posicion) {
-    const pos = [r.posicion.lat, r.posicion.lng];
-    if (!mDoc) mDoc = L.marker(pos, { icon: icono('<div class="doc">🚑</div>'), zIndexOffset: 1000 }).addTo(mapa).bindPopup(P ? P.nombre : 'Médico');
-    else mDoc.setLatLng(pos);
-    if (linea) linea.setLatLngs([pos, [Pa.lat, Pa.lng]]); else linea = L.polyline([pos, [Pa.lat, Pa.lng]], { color: '#FF6418', weight: 4, dashArray: '8 8' }).addTo(mapa);
-  } else if (P && !linea) { linea = L.polyline([[P.lat, P.lng], [Pa.lat, Pa.lng]], { color: '#18B2FF', weight: 4, dashArray: '8 8' }).addTo(mapa); }
-  if (!encuadrado && P) { mapa.fitBounds([[P.lat, P.lng], [Pa.lat, Pa.lng]], { padding: [60, 60] }); encuadrado = true; }
+  if (!P) return;
+  // v1.2: recorrido por calles (OSRM, igual que Banca & Seguros). Domicilio: el médico va del prestador al hotel. Clínica: el viajero va del hotel a la clínica.
+  const desde = r.tipo === 'clinica' ? [Pa.lat, Pa.lng] : [P.lat, P.lng], hasta = r.tipo === 'clinica' ? [P.lat, P.lng] : [Pa.lat, Pa.lng];
+  if (!ruta) {
+    ruta = await recorrido(desde, hasta);
+    lTotal = L.polyline(ruta.pts, { color: r.tipo === 'clinica' ? '#18B2FF' : '#9aa3aa', weight: 5, opacity: .55 }).addTo(mapa);
+    mapa.fitBounds(lTotal.getBounds(), { padding: [50, 50] });
+  }
+  if (kmEl()) kmEl().textContent = (ruta.recta ? '≈ ' : '') + ruta.km.toLocaleString('es-AR') + ' km ' + (r.tipo === 'clinica' ? 'hasta la clínica' : 'por calle');
+  if (r.tipo === 'domicilio') {
+    const f = r.estado === 'asignado' ? 0 : ['llego', 'en_atencion'].includes(r.estado) ? 1 : Math.min(1, Math.max(0, Number(r.progreso) || 0));
+    const corte = cortar(ruta.pts, f);
+    if (!mDoc) mDoc = L.marker(corte.pos, { icon: icono('<div class="doc">🚑</div>'), zIndexOffset: 1000 }).addTo(mapa).bindPopup(P.nombre);
+    else mDoc.setLatLng(corte.pos);
+    if (lFalta) lFalta.setLatLngs(corte.falta); else lFalta = L.polyline(corte.falta, { color: '#FF6418', weight: 5, dashArray: '10 8' }).addTo(mapa);
+  }
+}
+// ---- recorrido por calles: OSRM (servidor público, uso de demo); si falla, línea recta ----
+let ruta = null, lTotal = null, lFalta = null;
+const kmEl = () => document.getElementById('km');
+async function recorrido(a, b) {
+  const k = 'asis_ruta:' + a.join(',') + ';' + b.join(',');
+  try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (c) return c; } catch (_) {}
+  try {
+    const j = await fetch('https://router.project-osrm.org/route/v1/driving/' + a[1] + ',' + a[0] + ';' + b[1] + ',' + b[0] + '?overview=full&geometries=geojson').then(x => x.json());
+    const pts = j && j.routes && j.routes[0] && j.routes[0].geometry.coordinates.map(p => [p[1], p[0]]);
+    if (pts && pts.length > 1) { const v = { pts: [a, ...pts, b], km: Math.round(j.routes[0].distance / 100) / 10 }; try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} return v; }
+  } catch (_) {}
+  return { pts: [a, b], km: Math.round(dist(a, b) * 10) / 10, recta: true };
+}
+function dist(a, b) { const t = Math.PI / 180, dLa = (b[0] - a[0]) * t, dLo = (b[1] - a[1]) * t; const x = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * t) * Math.cos(b[0] * t) * Math.sin(dLo / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); }
+// punto a la fracción f del recorrido (por distancia) y el tramo que falta
+function cortar(pts, f) {
+  const seg = []; let tot = 0;
+  for (let i = 1; i < pts.length; i++) { const d = dist(pts[i - 1], pts[i]); seg.push(d); tot += d; }
+  let objetivo = tot * f;
+  for (let i = 0; i < seg.length; i++) {
+    if (objetivo <= seg[i] || i === seg.length - 1) {
+      const k = seg[i] ? Math.min(1, objetivo / seg[i]) : 0, a = pts[i], b = pts[i + 1];
+      const pos = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+      return { pos, falta: [pos, ...pts.slice(i + 1)] };
+    }
+    objetivo -= seg[i];
+  }
+  return { pos: pts[pts.length - 1], falta: [pts[pts.length - 1]] };
 }
 cargar(); setInterval(cargar, 5000);
 </script>

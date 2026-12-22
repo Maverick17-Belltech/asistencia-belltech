@@ -421,6 +421,8 @@ async function llamar() {
   enLlamada = true; document.getElementById('fab').style.display = 'none';
   try { if (webchat && webchat.isOpen && webchat.isOpen()) webchat.close(); } catch (_) {}
   const opts = { userId: ses ? 'viajero-' + ses.dni : 'anon-' + Math.random().toString(36).slice(2, 10) };
+  // v1.3: si hay sesión, la página avisa a la API que este viajero va a llamar; Valentina lo identifica sin pedirle datos
+  if (ses) { try { await fetch(API + '/web/llamada', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s: ses.s }) }); } catch (_) {} }
   const fin = () => { setTimeout(() => { try { window.destroyWebRTCWidget && window.destroyWebRTCWidget(); } catch (_) {} enLlamada = false; document.getElementById('fab').style.display = ''; }, 3000); };
   try {
     const widget = await window.initWebRTCWidget(VOICE, opts);
