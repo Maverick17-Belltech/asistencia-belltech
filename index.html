@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asistencia Belltech · Demo powered by NiCE</title>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <style>
   :root{--rich:#111C24;--jet:#2A3640;--orange:#FF6418;--blue:#18B2FF;--smoke:#F2F2F2;--white:#fff;--ok:#1E9E5A;--warn:#E8A317}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -325,7 +325,7 @@
     <div><img src="assets/logo_blanco.png" alt="Belltech" style="height:26px"><p style="margin-top:12px">Asistencia Belltech: demo de asistencia al viajero con IA conversacional de NiCE Cognigy y datos en BCM.</p></div>
     <div><h4>Servicios</h4><a href="#planes">Planes</a><a href="#coberturas">Coberturas</a><a href="#destinos">Destinos</a><a href="#promos">Promociones</a></div>
     <div><h4>Ayuda</h4><a href="#faq">Preguntas frecuentes</a><a href="#viaje">Mi viaje</a><a onclick="abrirChat('Necesito asistencia')">Necesito asistencia</a><a onclick="llamar()">Llamar desde la web</a></div>
-    <div><h4>Demo</h4><a onclick="document.getElementById('guia').classList.add('on')">Guía del presentador</a><a href="" id="lnkVivo" target="_blank" rel="noopener">Valentina en vivo</a><span class="ver" id="ver"></span></div>
+    <div><h4>Demo</h4><a onclick="document.getElementById('guia').classList.add('on')">Guía del presentador</a><a href="" id="lnkVivo" target="_blank" rel="noopener">Tablero en vivo</a><a id="lnkAg" href="?agente=valen">Probar con Valen (Flow Agent)</a><span class="ver" id="ver"></span></div>
   </div>
   <div class="legal"><span>© 2026 Belltech · DEMO: Asistencia Belltech es una marca ficticia. No es una aseguradora, no vende planes y los precios, promociones y opiniones son ilustrativos.</span><span class="pw">powered by <img src="assets/nice.png" alt="NiCE"></span></div>
 </div></footer>
@@ -342,6 +342,11 @@
 
 <div class="modal" id="guia"><div class="box" style="max-width:680px;max-height:86vh;overflow:auto">
   <h3>Guía del presentador</h3>
+  <div id="agSel" style="background:#f4f6f7;padding:12px 14px;margin:6px 0 14px;font-size:15px">
+    <b>Agente de la demo</b>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 6px"><a class="btn sm" id="agVal" href="?agente=valentina">Valentina · AI Agent</a><a class="btn sm line" id="agVln" href="?agente=valen">Valen · Flow Agent</a></div>
+    <small style="color:#5b6670">Valentina usa AI Agents (voz premade de ElevenLabs). Valen es un Flow Agent con la voz propia de ElevenLabs en español nativo. Los dos usan la misma API, los mismos datos de BCM y el mismo tablero en vivo.</small>
+  </div>
   <ol style="padding-left:20px;font-size:16px;color:#5b6670">
     <li>Ingresá en <b>Mi viaje</b> con Sebastián Sosa (BT-123456 / 29018611): plan Elite en Bariloche, sirve para todas las pruebas.</li>
     <li>Abrí el chat: “Tengo fiebre, estoy en el Llao Llao, que venga un médico al hotel”. Valentina te reconoce y asigna al Dr. Pablo Álvarez.</li>
@@ -369,7 +374,23 @@
 </div></div>
 
 <script>
-const CFG = window.ASIS_CONFIG || {};
+const CFG = window.ASIS_CONFIG || {}; CFG.ASISTENTE = CFG.ASISTENTE || 'Valentina';
+// ---------- v1.6: switch Valentina (AI Agent) / Valen (Flow Agent con voz propia de ElevenLabs) ----------
+const AGENTE = (() => {
+  const q = (new URLSearchParams(location.search).get('agente') || '').toLowerCase();
+  let g = q; try { if (q) sessionStorage.setItem('asisAgente', q); else g = (sessionStorage.getItem('asisAgente') || '').toLowerCase(); } catch (_) {}
+  return g === 'valen' && CFG.VALEN_WEBCHAT_URL ? 'valen' : 'valentina';
+})();
+if (AGENTE === 'valen') {
+  CFG.WEBCHAT_CONFIG_URL = CFG.VALEN_WEBCHAT_URL; CFG.VOICE_ENDPOINT_URL = CFG.VALEN_VOICE_URL || CFG.VOICE_ENDPOINT_URL; CFG.ASISTENTE = 'Valen';
+  const salta = (n) => n.closest && n.closest('#agSel, #lnkAg, script, style');
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n; (n = w.nextNode());) if (/Valentina/.test(n.nodeValue) && !salta(n.parentElement)) n.nodeValue = n.nodeValue.replace(/Valentina/g, 'Valen');
+  document.querySelectorAll('[title*="Valentina"]').forEach((e) => { e.title = e.title.replace(/Valentina/g, 'Valen'); });
+}
+{ const a = document.getElementById('lnkAg'); if (a) { a.href = AGENTE === 'valen' ? '?agente=valentina' : '?agente=valen'; a.textContent = AGENTE === 'valen' ? 'Volver a Valentina (AI Agent)' : 'Probar con Valen (Flow Agent)'; }
+  const on = document.getElementById(AGENTE === 'valen' ? 'agVln' : 'agVal'), off = document.getElementById(AGENTE === 'valen' ? 'agVal' : 'agVln');
+  if (on) { on.classList.remove('line'); on.textContent = '✓ ' + on.textContent; } if (off) off.classList.add('line'); }
 const API = (CFG.API_URL || '').replace(/\/$/, '');
 try { document.getElementById('lnkVivo').href = API + '/dashboard'; } catch (_) {}
 document.getElementById('ver').textContent = 'página ' + (CFG.VERSION_PAGINA || '');
@@ -428,12 +449,12 @@ async function refrescar() {
     mvCasos.innerHTML = items.length ? items.map(i => `<div class="caso" style="${cerrado(i.e) ? 'opacity:.6;border-left-color:#9aa3aa' : ''}">
       <div class="t"><b>${i.t} · ${i.n}</b>${pill(i.e)}</div><div class="d">${i.d}</div>
       <div class="acc">${i.a.join('')}${!cerrado(i.e) ? `<button class="btn sm line" onclick="pedirCancelar('${i.n}','${i.t}')">Cancelar</button>` : ''}</div></div>`).join('')
-      : '<div class="vacio">Todavía no tenés casos. Pedile algo a Valentina y aparece acá al instante.</div>';
+      : '<div class="vacio">Todavía no tenés casos. Pedile algo a ' + CFG.ASISTENTE + ' y aparece acá al instante.</div>';
   } catch (_) {}
 }
 function pedirCancelar(n, t) {
   cfT.textContent = '¿Cancelar ' + t + ' ' + n + '?';
-  cfD.textContent = 'Valentina se entera al instante y te lo confirma.';
+  cfD.textContent = CFG.ASISTENTE + ' se entera al instante y te lo confirma.';
   cfOk.onclick = async () => {
     cfOk.disabled = true;
     try { await fetch(API + '/web/cancelar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s: ses.s, numero: n, motivo: 'Cancelado desde la web' }) }); } catch (_) {}
@@ -492,7 +513,7 @@ function finalizarChat() {
 const CONV = { chat: null, chatMsgs: 0, ultimo: 0, hb: null, voz: null, vozHb: null };
 function conv(id, evento, mensajes) {
   if (!API || !id) return;
-  const body = JSON.stringify({ id, evento, mensajes: mensajes || 0, usuario: ses ? ses.nombre : '', dni: ses ? ses.dni : '' });
+  const body = JSON.stringify({ id, evento, mensajes: mensajes || 0, usuario: ses ? ses.nombre : '', dni: ses ? ses.dni : '', agente: AGENTE });
   try { if (evento === 'fin' && navigator.sendBeacon) { navigator.sendBeacon(API + '/web/conv', body); return; } } catch (_) {}
   fetch(API + '/web/conv', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
 }
@@ -525,7 +546,7 @@ if (CFG.WEBCHAT_CONFIG_URL && typeof initWebchat === 'function') {
     settings: {
       colors: { primaryColor: CFG.PRIMARY_COLOR || '#FF6418' },
       layout: { title: (CFG.ASISTENTE || 'Valentina') + ' · ' + (CFG.MARCA || 'Asistencia Belltech'), botAvatarName: CFG.ASISTENTE || 'Valentina' },
-      behavior: { enableTypingIndicator: true, enableSTT: true, inputPlaceholder: 'Escribí tu mensaje…', renderMarkdown: true, collateStreamedOutputs: true, AIAgentNoticeText: 'Estás conversando con Valentina, la asistente virtual con IA de Asistencia Belltech.' },
+      behavior: { enableTypingIndicator: true, enableSTT: true, inputPlaceholder: 'Escribí tu mensaje…', renderMarkdown: true, collateStreamedOutputs: true, AIAgentNoticeText: 'Estás conversando con ' + (CFG.ASISTENTE || 'Valentina') + ', la asistente virtual con IA de Asistencia Belltech.' },
       homeScreen: { enabled: false },
       widgetSettings: { disableToggleButton: true },
       embeddingConfiguration: { disablePersistentHistory: true, useSessionStorage: true },
@@ -586,7 +607,7 @@ function pintarPlanes(c) {
     <h3>${p.n}</h3>
     <div class="pr">${c ? fmt(precio(p, c)) : 'desde ' + fmt(p.d * 7)} <small>${c ? (c.tipo === 'anual' ? 'por año' : 'total') : '7 días, 1 pasajero'}</small></div>
     <ul><li>Asistencia médica <b>${fmt(p.t.medica)}</b></li><li>Repatriación <b>${fmt(p.t.repatriacion)}</b></li><li>Pérdida de equipaje <b>${fmt(p.t.equipaje_perdida)}</b></li><li>Medicamentos <b>${fmt(p.t.medicamentos)}</b></li><li>Telemedicina <b>Sin cargo</b></li></ul>
-    <button class="btn sm${p.top ? '' : ' line'}" onclick="abrirChat('Quiero saber qué cubre el plan ${p.n}')">Consultar con Valentina</button></div>`).join('');
+    <button class="btn sm${p.top ? '' : ' line'}" onclick="abrirChat('Quiero saber qué cubre el plan ${p.n}')">Consultar con ${CFG.ASISTENTE || 'Valentina'}</button></div>`).join('');
   const filas = [['Asistencia médica', 'medica'], ['Odontología de urgencia', 'odontologia'], ['Medicamentos', 'medicamentos'], ['Demora de equipaje', 'equipaje_demora'], ['Pérdida de equipaje', 'equipaje_perdida'], ['Tope de reintegros', 'reintegro_max'], ['Repatriación sanitaria', 'repatriacion']];
   plComp.innerHTML = '<tr><th>Cobertura</th>' + PLANES.map((p) => `<th>${p.n}</th>`).join('') + '</tr>'
     + filas.map(([n, k]) => `<tr><td>${n}</td>${PLANES.map((p) => `<td>${fmt(p.t[k])}</td>`).join('')}</tr>`).join('')
