@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comprobante de ejemplo (demo) | Asistencia Belltech</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="config.js?v=5"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--rich:#111C24;--jet:#2A3640;--orange:#FF6418;--smoke:#F2F2F2}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Open Sans",Arial,sans-serif;background:var(--smoke);color:var(--jet);padding:28px 14px}
+  .wrap{max-width:760px;margin:auto}
+  h1{font-size:26px;color:var(--rich);margin-bottom:6px} .sub{color:#5b6670;margin-bottom:20px}
+  .demo{background:var(--orange);color:#fff;font:700 12px "Open Sans";text-align:center;padding:6px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:18px}
+  .tipos{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .tipo{background:#fff;border:1px solid #e3e7ea;border-top:3px solid var(--orange);padding:18px;cursor:pointer;text-align:left;font:inherit}
+  .tipo:hover{box-shadow:0 8px 24px rgba(0,0,0,.08)} .tipo b{display:block;color:var(--rich);font-size:17px} .tipo small{color:#5b6670}
+  label{display:block;font:700 13px "Open Sans";color:#5b6670;text-transform:uppercase;margin:18px 0 6px}
+  input{padding:12px;font-size:16px;border:1.5px solid #cfd6db;width:220px}
+  .ticket{background:#fff;max-width:420px;margin:auto;padding:26px 24px;font-family:"Courier New",monospace;box-shadow:0 10px 40px rgba(0,0,0,.08);border-top:6px dashed #e3e7ea;border-bottom:6px dashed #e3e7ea}
+  .ticket h2{font:800 18px "Open Sans";text-align:center;color:var(--rich)} .ticket .c{text-align:center;font-size:13px;color:#5b6670}
+  .ticket hr{border:0;border-top:1px dashed #9aa3aa;margin:12px 0} .fila{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin:4px 0}
+  .tot{font:800 20px "Courier New",monospace} .qr{text-align:center;margin-top:14px} .qr #q{display:inline-block} .qr small{display:block;font-size:11px;color:#5b6670;margin-top:6px}
+  .acc{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+  .btn{background:var(--orange);color:#fff;border:0;padding:12px 20px;font:700 15px "Open Sans";cursor:pointer;text-decoration:none}
+  .btn.line{background:#fff;color:var(--rich);border:1.5px solid var(--rich)}
+  @media(max-width:560px){.tipos{grid-template-columns:1fr}}
+  @media print{body{background:#fff;padding:0}.acc,.demo,h1,.sub{display:none}.ticket{box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const CFG = window.ASIS_CONFIG || {}, API = (CFG.API_URL || '').replace(/\/$/, '');
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const TIPOS = [['farmacia', 'Farmacia', 'Medicamentos · USD 38,50'], ['consulta', 'Consulta médica', 'Guardia clínica · USD 120'], ['odontologia', 'Odontología', 'Urgencia odontológica · USD 85'], ['taxi', 'Traslado', 'Remís al centro médico · USD 14']];
+function generador() {
+  app.innerHTML = `<div class="demo">Comprobantes de ejemplo para la demo · no son facturas reales</div>
+    <h1>Comprobantes de ejemplo para reintegros</h1><p class="sub">Elegí un gasto. Se genera un comprobante con código QR: guardalo (foto, captura o PDF) y subilo en Mi viaje para pedir el reintegro.</p>
+    <div class="tipos">${TIPOS.map(([k, n, d]) => `<button class="tipo" onclick="generar('${k}')"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+    <label for="monto">Monto en USD (opcional)</label><input id="monto" inputmode="decimal" placeholder="Usar el monto sugerido">`;
+}
+async function generar(tipo) {
+  const m = (document.getElementById('monto') || {}).value || '';
+  const r = await fetch(API + '/comprobante-demo?tipo=' + tipo + (m ? '&monto=' + encodeURIComponent(m.replace(',', '.')) : ''), { cache: 'no-store' }).then((x) => x.json()).catch(() => ({ ok: false }));
+  if (!r.ok) { alertar('No pudimos generar el comprobante.'); return; }
+  history.replaceState(null, '', '?c=' + encodeURIComponent(r.codigo));
+  mostrar(r, r.codigo);
+}
+function alertar(t) { const p = document.createElement('p'); p.className = 'sub'; p.style.color = '#c0392b'; p.textContent = t; app.appendChild(p); }
+function mostrar(r, codigo) {
+  document.title = `Comprobante ${r.id} (demo) | Asistencia Belltech`;
+  const fecha = String(r.fecha).split('-').reverse().join('/');
+  app.innerHTML = `<div class="demo">Comprobante de ejemplo para la demo · no es una factura real</div>
+    <div class="ticket"><h2>${esc(r.prestador)}</h2><div class="c">Comprobante de demo · ${esc(r.id)}</div><hr>
+      <div class="fila"><span>Fecha</span><span>${esc(fecha)}</span></div>
+      <div class="fila"><span>Concepto</span><span>${esc(r.concepto)}</span></div><hr>
+      <div style="font-size:14px">${esc(r.detalle)}</div><hr>
+      <div class="fila tot"><span>TOTAL</span><span>${esc(r.moneda)} ${Number(r.monto).toFixed(2)}</span></div><hr>
+      <div class="c">Pagado en efectivo · Gracias por su visita</div>
+      <div class="qr"><div id="q"></div><small>Subí este comprobante en Mi viaje para pedir el reintegro</small></div></div>
+    <div class="acc"><button class="btn line" onclick="history.replaceState(null,'','ticket.html');generador()">Otro comprobante</button><button class="btn" onclick="print()">Imprimir o guardar PDF</button></div>`;
+  new QRCode(document.getElementById('q'), { text: codigo, width: 200, height: 200, correctLevel: QRCode.CorrectLevel.M });
+}
+(async () => {
+  const c = new URLSearchParams(location.search).get('c');
+  if (!c) return generador();
+  const r = await fetch(API + '/comprobante?c=' + encodeURIComponent(c), { cache: 'no-store' }).then((x) => x.json()).catch(() => ({ ok: false }));
+  if (!r.ok) { generador(); alertar('El comprobante no es válido.'); return; }
+  mostrar(r, c);
+})();
+</script>
+</body>
+</html>

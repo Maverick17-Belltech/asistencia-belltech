@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asistencia Belltech · Demo powered by NiCE</title>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <style>
   :root{--rich:#111C24;--jet:#2A3640;--orange:#FF6418;--blue:#18B2FF;--smoke:#F2F2F2;--white:#fff;--ok:#1E9E5A;--warn:#E8A317}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -172,16 +172,36 @@
   @media(max-width:900px){.cotiza{grid-template-columns:1fr 1fr}.cotiza .btn{grid-column:1/-1}.difs .wrap,.benef,.planes{grid-template-columns:1fr 1fr}.promos,.opis,.dests,.foot2 .cols4{grid-template-columns:1fr}.hero2 h1{font-size:36px}}
   /* webchat */
   [data-cognigy-webchat-root] [data-cognigy-webchat-toggle]{display:none!important}
+
+  /* v1.7: Mi viaje como portal propio + cuotas + subir archivo */
+  body.portal .hero2,body.portal #promos,body.portal #coberturas,body.portal #planes,body.portal #servicios,body.portal #opiniones,body.portal #destinos,body.portal #faq,body.portal .cta,body.portal .no-portal{display:none!important}
+  .solo-portal{display:none!important} body.portal .solo-portal{display:inline-flex!important}
+  body.portal #viaje{min-height:72vh;padding-top:36px} body.portal #viaje>.wrap>.head{display:none}
+  .pbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .ptabs{display:flex;border-bottom:2px solid #e3e7ea;margin:4px 0 20px;overflow-x:auto}
+  .ptabs button{background:none;border:0;padding:13px 20px;font:700 16px "Open Sans",sans-serif;color:#5b6670;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+  .ptabs button.on{color:var(--rich);border-bottom-color:var(--orange)}
+  .ptabs .cnt{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;background:var(--orange);color:#fff;font-size:12px;border-radius:10px}
+  .cres{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+  .cres div{background:#fff;border:1px solid #e3e7ea;padding:16px} .cres small{display:block;color:#5b6670;font-size:13px;text-transform:uppercase;letter-spacing:.05em} .cres b{font:800 24px "Open Sans";color:var(--rich)}
+  .cuota{display:grid;grid-template-columns:1.4fr 1fr auto;gap:12px;align-items:center;border:1px solid #e3e7ea;border-left:4px solid var(--orange);background:#fff;padding:13px 16px;margin-bottom:10px}
+  .cuota.pagada,.cuota.futura{border-left-color:#9aa3aa} .cuota.futura{opacity:.6} .cuota.vencida{border-left-color:#c0392b}
+  .cuota b{color:var(--rich)} .cuota .m{font:800 18px "Open Sans";color:var(--rich)} .cuota .acc{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .pill.rd{background:#c0392b}
+  .drop{display:block;border:2px dashed #cfd6db;padding:30px 18px;text-align:center;cursor:pointer;font:700 17px "Open Sans";color:var(--rich);margin:14px 0;background:#fafbfb}
+  .drop small{font-weight:400;color:#5b6670} .drop.on{border-color:var(--orange);background:#fff6f1}
+  .subres{border:1px solid #e3e7ea;border-left:4px solid var(--orange);padding:14px 16px;margin:10px 0;font-size:15px;color:#3b4650} .subres.err{border-left-color:#c0392b;color:#c0392b}
+  @media(max-width:760px){.cres{grid-template-columns:1fr}.cuota{grid-template-columns:1fr}.cuota .acc{justify-content:flex-start}}
 </style>
 </head>
 <body>
 <div class="strip">DEMO · Asistencia Belltech es una marca ficticia para mostrar la plataforma · No vende planes ni es una aseguradora · Belltech powered by NiCE</div>
 <div class="util"><div class="wrap">
-  <a href="#faq">Centro de ayuda</a><a href="#viaje">Mi viaje</a><a onclick="llamar()">📞 Llamar desde la web</a><a class="need" onclick="abrirChat('Necesito asistencia')">● Necesito asistencia</a>
+  <a href="#faq">Centro de ayuda</a><a href="#viaje" onclick="if(ses){entrarPortal();return false}">Mi viaje</a><a onclick="llamar()">📞 Llamar desde la web</a><a class="need" onclick="abrirChat('Necesito asistencia')">● Necesito asistencia</a>
 </div></div>
 <header class="top"><div class="wrap">
   <a class="brand" href="#"><img src="assets/logo_blanco.png" alt="Belltech"><span class="sep"></span><span><b>Asistencia</b><small>Asistencia al viajero</small></span></a>
-  <nav><a href="#planes">Planes</a><a href="#coberturas">Coberturas</a><a href="#destinos">Destinos</a><a href="#viaje">Mi viaje</a><a class="btn" href="#" onclick="abrirChat('Necesito asistencia');return false">Necesito asistencia</a></nav>
+  <nav><a class="no-portal" href="#planes">Planes</a><a class="no-portal" href="#coberturas">Coberturas</a><a class="no-portal" href="#destinos">Destinos</a><a class="no-portal" href="#viaje" onclick="if(ses){entrarPortal();return false}">Mi viaje</a><a class="solo-portal" href="#" onclick="verTab('casos');return false">Mis casos</a><a class="solo-portal" href="#" onclick="verTab('cuotas');return false">Mis cuotas</a><a class="solo-portal" href="#" onclick="abrirSubir();return false">📎 Subir archivo</a><a class="solo-portal" href="#" onclick="salirPortal();return false">Ver el sitio</a><a class="btn" href="#" onclick="abrirChat('Necesito asistencia');return false">Necesito asistencia</a></nav>
 </div></header>
 
 <section class="hero2"><div class="wrap">
@@ -275,12 +295,12 @@
   <div id="mvDatos" style="display:none">
     <div class="mv-top">
       <div><div class="eyebrow" id="mvPlan">Plan</div><h3 id="mvNombre">Hola</h3><div id="mvViaje" style="color:#5b6670"></div></div>
-      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="live">En vivo</span><button class="btn sm" onclick="abrirChat()">Hablar con Valentina</button><button class="btn sm line" onclick="salir()">Salir</button></div>
+      <div class="pbar"><span class="live">En vivo</span><button class="btn sm" onclick="abrirChat()">💬 Hablar con Valentina</button><button class="btn sm" onclick="llamar()">📞 Llamar</button><button class="btn sm line" onclick="abrirSubir()">📎 Subir factura o comprobante</button><button class="btn sm line" onclick="salir()">Salir</button></div>
     </div>
-    <div class="cols">
-      <div class="panel"><h3>Coberturas</h3><table id="mvCob"></table></div>
-      <div class="panel"><h3>Mis casos</h3><div id="mvCasos"></div></div>
-    </div>
+    <div class="ptabs"><button id="t_casos" class="on" onclick="verTab('casos')">Mis casos</button><button id="t_cuotas" onclick="verTab('cuotas')">Mis cuotas<span class="cnt" id="cntCuotas" style="display:none"></span></button><button id="t_cob" onclick="verTab('cob')">Coberturas</button></div>
+    <div id="p_casos"><div id="mvCasos"></div></div>
+    <div id="p_cuotas" style="display:none"><div class="cres" id="cuRes"></div><div id="cuLista"><div class="vacio">Cargando tus cuotas…</div></div></div>
+    <div id="p_cob" style="display:none"><div class="panel"><h3>Coberturas de tu plan</h3><table id="mvCob"></table></div></div>
   </div>
 </div></section>
 
@@ -335,6 +355,15 @@
   <div class="row"><button class="call" title="Llamar a Valentina" onclick="llamar()">📞</button><button class="chat" title="Chatear con Valentina" onclick="abrirChat()">💬</button></div>
 </div>
 
+<div class="modal" id="subir"><div class="box" style="max-width:560px">
+  <h3>Subir factura o comprobante</h3>
+  <p style="color:#5b6670">Subí la <b>factura de una cuota</b> de tu plan para pagarla, o el <b>comprobante de un gasto</b> para pedir el reintegro. Leemos el código QR y <span class="nomAg">Valentina</span> lo gestiona con vos.</p>
+  <label class="drop" id="drop"><input type="file" id="archivo" accept="image/*,application/pdf" style="display:none">📎 Elegí una foto, captura o PDF<br><small>o arrastralo acá</small></label>
+  <div id="subRes"></div>
+  <div class="acc" style="justify-content:space-between;align-items:center"><a href="ticket.html" target="_blank" style="color:var(--orange);font-weight:700">Comprobantes de ejemplo</a><button class="btn line" onclick="cerrarSubir()">Cerrar</button></div>
+  <div id="qrTmp" style="position:absolute;left:-9999px;width:300px;height:300px"></div>
+</div></div>
+
 <div class="modal" id="confirmar"><div class="box">
   <h3 id="cfT">¿Cancelar el caso?</h3><p id="cfD" style="color:#5b6670"></p>
   <div class="acc"><button class="btn line" onclick="cerrarConfirmar()">Cancelar</button><button class="btn" id="cfOk">Confirmar</button></div>
@@ -356,6 +385,8 @@
     <li>“Quiero el reintegro de USD 120 de farmacia”: subís el comprobante desde el link.</li>
     <li>Cancelá algo desde <b>Mi viaje</b> o pedile a Valentina hablar con una persona.</li>
   </ol>
+  <h3 style="margin-top:18px">Archivos para subir en Mi viaje</h3>
+  <p style="font-size:15px;color:#5b6670">Facturas de cuota: en <b>Mis cuotas</b> → Ver factura (imprimila o guardala como PDF/captura). Comprobantes para reintegros: <a href="ticket.html" target="_blank" style="color:var(--orange);font-weight:700">generar un comprobante de ejemplo</a>. Después tocá <b>📎 Subir factura o comprobante</b>.</p>
   <h3 style="margin-top:18px">¿Dónde estás? Decile a Valentina uno de estos hoteles</h3>
   <p style="font-size:14px;color:#5b6670;margin-bottom:8px">El mapa ubica el hotel exacto. Si das otra dirección, se busca en el mapa y, si no se encuentra cerca, se usa el primer hotel de la ciudad.</p>
   <table style="width:100%;font-size:14px;border-collapse:collapse">
@@ -412,7 +443,7 @@ async function ingresar(e) {
   } catch (_) { err.textContent = 'No pudimos conectar. Probá de nuevo.'; }
   finally { b.disabled = false; b.textContent = 'Ingresar'; }
 }
-function salir() { const habia = !!ses; ses = null; if (habia) nuevaConversacion(); try { sessionStorage.removeItem('asis_ses'); } catch (_) {} clearInterval(timer); mvLogin.style.display = ''; mvDatos.style.display = 'none'; }
+function salir() { const habia = !!ses; ses = null; if (habia) nuevaConversacion(); try { sessionStorage.removeItem('asis_ses'); } catch (_) {} clearInterval(timer); mvLogin.style.display = ''; mvDatos.style.display = 'none'; salirPortal(); }
 const ETQ = { asignado: ['Asignado', 'bl'], en_camino: ['En camino', 'or'], llego: ['Llegó', 'ok'], en_atencion: ['En atención', 'ok'], turno_confirmado: ['Turno confirmado', 'bl'], agendada: ['Agendada', 'bl'], en_curso: ['En curso', 'or'], finalizada: ['Finalizada', 'ok'], finalizado: ['Finalizado', 'ok'], cancelado: ['Cancelado', 'off'], denunciado: ['Denunciado', 'bl'], en_busqueda: ['En búsqueda', 'or'], localizado: ['Localizado', 'ok'], entregado: ['Entregado', 'ok'], pendiente_comprobantes: ['Faltan comprobantes', 'wa'], en_revision: ['En revisión', 'or'], aprobado: ['Aprobado', 'ok'], rechazado: ['Rechazado', 'off'], vigente: ['Vigente', 'ok'], vencido: ['Vencido', 'off'] };
 const pill = s => { const e = ETQ[s] || [s, '']; return `<span class="pill ${e[1]}">${e[0]}</span>`; };
 const NOM = { medica: 'Asistencia médica', odontologia: 'Odontología de urgencia', medicamentos: 'Medicamentos', telemedicina: 'Telemedicina', equipaje_demora: 'Demora de equipaje', equipaje_perdida: 'Pérdida de equipaje', reintegro_max: 'Tope de reintegros', repatriacion: 'Repatriación sanitaria' };
@@ -420,12 +451,13 @@ const usd = n => n ? 'USD ' + Number(n).toLocaleString('es-AR') : 'Incluida';
 const cerrado = s => ['cancelado', 'finalizado', 'finalizada', 'entregado', 'aprobado', 'rechazado', 'pagado'].includes(s);
 async function mostrarViaje() {
   if (!ses) return;
-  mvLogin.style.display = 'none'; mvDatos.style.display = '';
+  mvLogin.style.display = 'none'; mvDatos.style.display = ''; entrarPortal();
   await refrescar(); clearInterval(timer); timer = setInterval(refrescar, 5000);
 }
 let ultimo = '';
 async function refrescar() {
   if (!ses) return;
+  cargarCuotas();
   try {
     const r = await fetch(API + '/web/viaje?s=' + encodeURIComponent(ses.s), { cache: 'no-store' }).then(r => r.json());
     if (!r.ok) { if (r.codigo === 'SESION_INVALIDA') salir(); return; }
@@ -464,6 +496,71 @@ function pedirCancelar(n, t) {
   confirmar.classList.add('on');
 }
 function cerrarConfirmar() { confirmar.classList.remove('on'); }
+
+// ---------- v1.7: portal Mi viaje, cuotas y subir archivo (QR) ----------
+function entrarPortal(tab) { if (!ses) { location.hash = '#viaje'; return; } document.body.classList.add('portal'); if (tab) verTab(tab); window.scrollTo(0, 0); }
+function salirPortal() { document.body.classList.remove('portal'); }
+function verTab(t) {
+  if (!document.body.classList.contains('portal') && ses) entrarPortal();
+  ['casos', 'cuotas', 'cob'].forEach((x) => { document.getElementById('p_' + x).style.display = x === t ? '' : 'none'; document.getElementById('t_' + x).classList.toggle('on', x === t); });
+  if (t === 'cuotas') { ultCuotas = ''; cargarCuotas(); }
+}
+Object.assign(ETQ, { pagada: ['Pagada', 'ok'], vencida: ['Vencida', 'rd'], pendiente: ['A pagar', 'or'], futura: ['Próxima', 'off'] });
+let ultCuotas = '';
+async function cargarCuotas() {
+  if (!ses) return;
+  try {
+    const r = await fetch(API + '/web/cuotas?s=' + encodeURIComponent(ses.s), { cache: 'no-store' }).then((r) => r.json());
+    if (!r.ok) return;
+    const f = JSON.stringify(r.cuotas.map((c) => c.estado)); if (f === ultCuotas) return; ultCuotas = f;
+    const n = r.a_pagar.length, cnt = document.getElementById('cntCuotas'); cnt.textContent = n; cnt.style.display = n ? '' : 'none';
+    cuRes.innerHTML = `<div><small>Plan anual en 12 cuotas</small><b>${r.pagadas} de ${r.total} pagas</b></div><div><small>Para pagar</small><b>${n ? 'USD ' + r.deuda_total.toLocaleString('es-AR') : 'Al día ✓'}</b></div><div><small>Próximo vencimiento</small><b>${n ? r.a_pagar[0].vencimiento : '—'}</b></div>`;
+    cuLista.innerHTML = r.cuotas.map((c) => `<div class="cuota ${c.estado}"><div><b>Cuota ${c.cuota} de 12 · ${c.periodo}</b><div style="font-size:14px;color:#5b6670">Vence el ${c.vencimiento} · ${c.numero}${c.pagada_el ? ' · pagada ' + c.pagada_el : ''}</div></div>
+      <div><span class="m">USD ${c.monto}</span> ${pill(c.estado)}</div>
+      <div class="acc"><a class="btn sm line" href="${c.link_factura}" target="_blank">Ver factura</a>${c.estado === 'vencida' || c.estado === 'pendiente' ? `<button class="btn sm" onclick="abrirChat('Quiero pagar la cuota ${c.cuota} de mi plan (factura ${c.numero}).')">Pagar con ${CFG.ASISTENTE}</button>` : ''}</div></div>`).join('');
+  } catch (_) {}
+}
+function abrirSubir() { if (!ses) { location.hash = '#viaje'; return; } subRes.innerHTML = ''; archivo.value = ''; document.querySelectorAll('.nomAg').forEach((e) => (e.textContent = CFG.ASISTENTE)); subir.classList.add('on'); }
+function cerrarSubir() { subir.classList.remove('on'); }
+subir.addEventListener('click', (e) => { if (e.target === subir) cerrarSubir(); });
+const cargarJs = (src) => new Promise((ok, mal) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
+async function pdfAImagen(file, escala) {
+  await cargarJs('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise, pag = await pdf.getPage(1), vp = pag.getViewport({ scale: escala });
+  const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+  await pag.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+  return new File([await new Promise((r) => c.toBlob(r, 'image/png'))], 'pagina1.png', { type: 'image/png' });
+}
+async function leerQR(file) {
+  await cargarJs('https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js');
+  const h = new Html5Qrcode('qrTmp');
+  try {
+    if (/pdf/i.test(file.type) || /\.pdf$/i.test(file.name)) { for (const e of [2, 3, 1.5, 1]) { try { return await h.scanFile(await pdfAImagen(file, e), false); } catch (_) {} } throw new Error('sin QR'); }
+    return await h.scanFile(file, false);
+  } finally { try { h.clear(); } catch (_) {} }
+}
+async function procesarArchivo(file) {
+  if (!file || !ses) return;
+  subRes.innerHTML = '<div class="subres">Leyendo el código QR…</div>';
+  let txt = '';
+  try { txt = await leerQR(file); } catch (_) { subRes.innerHTML = '<div class="subres err">No encontramos un código QR en el archivo. Probá con una foto más nítida o con el PDF de la factura.</div>'; return; }
+  try {
+    const r = await fetch(API + '/web/archivo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ s: ses.s, codigo: txt }) }).then((r) => r.json());
+    if (!r.ok) { subRes.innerHTML = `<div class="subres err">${r.mensaje || 'No pudimos procesar el archivo.'}</div>`; return; }
+    const det = r.clase === 'cuota' ? `<b>Factura de cuota ${r.cuota} de 12</b> · ${r.periodo}<br>USD ${r.monto} · vence ${r.vencimiento} · ${pill(r.estado)}` : `<b>Comprobante ${r.id}</b> · ${r.prestador}<br>${r.detalle} · USD ${r.monto}`;
+    if (r.clase === 'cuota' && r.estado === 'pagada') { subRes.innerHTML = `<div class="subres">${det}<br>Esta cuota ya está pagada.</div>`; return; }
+    if (typeof enLlamada !== 'undefined' && enLlamada) { subRes.innerHTML = `<div class="subres">${det}<br>Listo. Decile a ${CFG.ASISTENTE} en la llamada que ya subiste el archivo.</div>`; return; }
+    subRes.innerHTML = `<div class="subres">${det}<br>Se lo pasamos a ${CFG.ASISTENTE}…</div>`;
+    setTimeout(() => { cerrarSubir(); abrirChat(r.mensaje); }, 900);
+  } catch (_) { subRes.innerHTML = '<div class="subres err">No pudimos conectar. Probá de nuevo.</div>'; }
+}
+archivo.addEventListener('change', () => procesarArchivo(archivo.files[0]));
+['dragover', 'dragenter'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('on'); }));
+['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('on'); }));
+drop.addEventListener('drop', (e) => procesarArchivo(e.dataTransfer.files[0]));
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarSubir(); });
+
 
 // ---------- Restaurar demo (Guía del presentador) ----------
 let rArmado = null;

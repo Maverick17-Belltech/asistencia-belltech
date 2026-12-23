@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Factura de cuota (demo) | Asistencia Belltech</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="config.js?v=5"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{--rich:#111C24;--jet:#2A3640;--orange:#FF6418;--smoke:#F2F2F2;--ok:#1E9E5A}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Open Sans",Arial,sans-serif;background:var(--smoke);color:var(--jet);padding:28px 14px}
+  .hoja{max-width:780px;margin:auto;background:#fff;box-shadow:0 10px 40px rgba(0,0,0,.08);position:relative;overflow:hidden}
+  .top{background:var(--rich);color:#fff;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  .top img{height:30px} .top .t{text-align:right} .top .t b{display:block;font-size:20px} .top .t small{color:#c9d1d6}
+  .demo{background:var(--orange);color:#fff;font:700 12px "Open Sans";text-align:center;padding:6px;letter-spacing:.06em;text-transform:uppercase}
+  .cuerpo{padding:28px;display:grid;grid-template-columns:1.4fr 1fr;gap:26px}
+  h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--orange);margin-bottom:10px}
+  dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:15px} dt{color:#6b7780} dd{font-weight:700;color:var(--rich)}
+  .total{background:var(--smoke);padding:18px;margin-top:20px;display:flex;justify-content:space-between;align-items:center;border-left:4px solid var(--orange)}
+  .total b{font:800 30px "Open Sans";color:var(--rich)}
+  .qr{border:1px solid #e3e7ea;padding:18px;text-align:center} .qr #q{display:inline-block;margin:6px 0 10px} .qr small{display:block;color:#6b7780;font-size:12px;word-break:break-all}
+  .qr p{font-size:14px;margin-top:8px}
+  .sello{position:absolute;top:150px;right:40px;transform:rotate(-14deg);border:5px solid var(--ok);color:var(--ok);font:800 34px "Open Sans";padding:6px 18px;opacity:.85;letter-spacing:.08em}
+  .sello.v{border-color:#c0392b;color:#c0392b}
+  .pie{padding:16px 28px 24px;font-size:12px;color:#6b7780;border-top:1px solid #eef0f2}
+  .acc{max-width:780px;margin:16px auto 0;display:flex;gap:10px;justify-content:flex-end}
+  .btn{background:var(--orange);color:#fff;border:0;padding:12px 20px;font:700 15px "Open Sans";cursor:pointer;text-decoration:none}
+  .btn.line{background:#fff;color:var(--rich);border:1.5px solid var(--rich)}
+  .msg{max-width:780px;margin:40px auto;background:#fff;padding:30px;text-align:center}
+  @media(max-width:640px){.cuerpo{grid-template-columns:1fr}.sello{top:120px;right:14px;font-size:24px}}
+  @media print{body{background:#fff;padding:0}.acc{display:none}.hoja{box-shadow:none}}
+</style>
+</head>
+<body>
+<div id="app"><div class="msg">Cargando la factura…</div></div>
+<script>
+const CFG = window.ASIS_CONFIG || {}, API = (CFG.API_URL || '').replace(/\/$/, '');
+const c = new URLSearchParams(location.search).get('c') || '';
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+(async () => {
+  let r;
+  try { r = await fetch(API + '/cuota?c=' + encodeURIComponent(c), { cache: 'no-store' }).then((x) => x.json()); } catch (_) { r = { ok: false, mensaje: 'No pudimos conectar.' }; }
+  if (!r.ok) { app.innerHTML = `<div class="msg">${esc(r.mensaje || 'La factura no es válida.')}</div>`; return; }
+  document.title = `Factura ${r.numero} · cuota ${r.cuota} (demo) | Asistencia Belltech`;
+  const est = r.estado === 'pagada' ? '<div class="sello">PAGADA</div>' : r.estado === 'vencida' ? '<div class="sello v">VENCIDA</div>' : '';
+  app.innerHTML = `<div class="hoja">
+    <div class="top"><img src="assets/logo_blanco.png" alt="Belltech"><div class="t"><b>Factura de cuota</b><small>N.º ${esc(r.numero)} · Plan ${esc(r.plan)} anual</small></div></div>
+    <div class="demo">Factura de demo · Asistencia Belltech es una marca ficticia · no tiene validez fiscal</div>${est}
+    <div class="cuerpo"><div>
+      <h2>Datos</h2>
+      <dl><dt>Titular</dt><dd>${esc(r.titular)}</dd><dt>Voucher</dt><dd>${esc(r.voucher)}</dd><dt>Plan</dt><dd>${esc(r.plan)} · anual en 12 cuotas</dd><dt>Destino</dt><dd>${esc(r.destino)}</dd>
+      <dt>Cuota</dt><dd>${r.cuota} de 12 · ${esc(r.periodo)}</dd><dt>Vencimiento</dt><dd>${esc(r.vencimiento)}</dd>${r.estado === 'pagada' ? `<dt>Pago</dt><dd>${esc(r.pagada_el)}${r.comprobante ? ' · ' + esc(r.comprobante) : ''}</dd>` : ''}</dl>
+      <div class="total"><span>Total a pagar</span><b>${esc(r.moneda)} ${Number(r.monto).toLocaleString('es-AR')}</b></div>
+    </div><div class="qr"><h2>Pagá con el asistente</h2><div id="q"></div><small>${esc(r.numero)}</small>
+      <p>Subí esta factura (foto, captura o PDF) en <b>Mi viaje → Subir factura o comprobante</b> y el asistente la paga con vos, por chat o por voz.</p></div></div>
+    <div class="pie">Asistencia Belltech powered by NiCE · demo de Belltech. Importe ilustrativo. El código QR identifica la factura para la demo.</div></div>`;
+  new QRCode(document.getElementById('q'), { text: c.toUpperCase(), width: 180, height: 180, correctLevel: QRCode.CorrectLevel.M });
+  const acc = document.createElement('div'); acc.className = 'acc';
+  acc.innerHTML = '<button class="btn line" onclick="history.length > 1 ? history.back() : window.close()">Volver</button><button class="btn" onclick="print()">Imprimir o guardar PDF</button>';
+  app.appendChild(acc);
+})();
+</script>
+</body>
+</html>
