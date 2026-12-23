@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Asistencia Belltech · Demo powered by NiCE</title>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Carlito:wght@400;700&display=swap" rel="stylesheet">
-<script src="config.js?v=2"></script>
+<script src="config.js?v=3"></script>
 <style>
   :root{--rich:#111C24;--jet:#2A3640;--orange:#FF6418;--blue:#18B2FF;--smoke:#F2F2F2;--white:#fff;--ok:#1E9E5A;--warn:#E8A317}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -124,51 +124,127 @@
   .modal .acc{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
   .ver{opacity:.5;font-size:12px}
   @media(max-width:900px){.hero .wrap,.login,.cols{grid-template-columns:1fr}.grid,.steps{grid-template-columns:1fr}.hero h1{font-size:38px}nav a:not(.btn){display:none}.phone{margin:0}}
+
+  /* v1.5 portal tipo asistencia al viajero */
+  .util{background:#0b141b;color:rgba(255,255,255,.75);font:600 13px "Open Sans",sans-serif}
+  .util .wrap{display:flex;justify-content:flex-end;align-items:center;gap:22px;height:38px;flex-wrap:wrap}
+  .util a{text-decoration:none;cursor:pointer} .util a:hover{color:#fff}
+  .util .need{color:var(--orange)}
+  .hero2{background:linear-gradient(100deg,rgba(17,28,36,.92) 0%,rgba(17,28,36,.72) 55%,rgba(17,28,36,.35) 100%),radial-gradient(900px 420px at 88% 10%,rgba(255,100,24,.45),transparent 60%),radial-gradient(700px 380px at 5% 100%,rgba(24,178,255,.25),transparent 60%),var(--rich);color:#fff;padding:70px 0 56px}
+  .hero2 h1{font-size:50px;line-height:1.06;font-weight:800;letter-spacing:-.02em;max-width:720px}
+  .hero2 h1 em{font-style:normal;color:var(--orange)}
+  .hero2 p.sub{font-size:20px;color:rgba(255,255,255,.85);margin:14px 0 26px;max-width:640px}
+  .cotiza{background:#fff;color:var(--jet);padding:20px;display:grid;grid-template-columns:1.1fr 1.3fr .8fr 1fr 1.5fr auto;gap:12px;align-items:end;box-shadow:0 24px 60px rgba(0,0,0,.35);border-top:4px solid var(--orange)}
+  .cotiza label{margin:0 0 6px;font-size:11px}
+  .cotiza input,.cotiza select{padding:11px 10px;font-size:15px}
+  .cotiza .fechas{display:flex;gap:6px}
+  .cotiza .btn{height:46px}
+  .cotiza .nota{grid-column:1/-1;font-size:13px;color:#5b6670}
+  .difs{background:var(--rich);color:#fff;border-top:1px solid rgba(255,255,255,.08)}
+  .difs .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;padding:26px 24px}
+  .difs div{display:flex;gap:12px;align-items:center;font:600 15px "Open Sans"} .difs i{font-style:normal;font-size:26px} .difs small{display:block;font-weight:400;color:rgba(255,255,255,.65);font-size:13px}
+  .demo-tag{display:inline-block;font:700 11px "Open Sans";letter-spacing:.06em;text-transform:uppercase;background:#FFF1E8;color:#b9470b;border:1px dashed #ff9a5e;padding:3px 8px;margin-left:8px;vertical-align:middle}
+  .promos{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .promo{background:linear-gradient(135deg,var(--rich),var(--jet));color:#fff;padding:26px;position:relative;overflow:hidden}
+  .promo b{display:block;font:800 40px "Open Sans";color:var(--orange);line-height:1}
+  .promo h3{font-size:19px;margin:8px 0 6px} .promo p{font-size:15px;color:rgba(255,255,255,.75)}
+  .promo .btn{margin-top:14px}
+  .benef{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .ben{border:1px solid #e3e7ea;padding:22px;background:#fff}
+  .ben i{font-style:normal;font-size:28px} .ben h4{font-size:17px;color:var(--rich);margin:8px 0 4px} .ben .m{font:800 18px "Open Sans";color:var(--orange)} .ben p{font-size:14px;color:#5b6670;margin-top:4px}
+  .planes{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+  .plan{border:1px solid #e3e7ea;background:#fff;padding:24px;display:flex;flex-direction:column;gap:6px;position:relative}
+  .plan.top{border:2px solid var(--orange)} .plan .rib{position:absolute;top:-12px;left:20px;background:var(--orange);color:#fff;font:700 11px "Open Sans";padding:3px 10px;letter-spacing:.05em;text-transform:uppercase}
+  .plan h3{font-size:22px;color:var(--rich)} .plan .pr{font:800 30px "Open Sans";color:var(--rich)} .plan .pr small{font-size:14px;color:#5b6670;font-weight:600}
+  .plan ul{list-style:none;font-size:14px;color:#5b6670;margin:8px 0 12px;flex:1} .plan li{padding:5px 0;border-bottom:1px solid #f0f2f4} .plan li b{color:var(--rich)}
+  .comp{overflow-x:auto} .comp table{min-width:720px;background:#fff} .comp th{font:700 14px "Open Sans";color:var(--rich);text-align:right;padding:10px 6px;border-bottom:2px solid var(--orange)} .comp th:first-child,.comp td:first-child{text-align:left;font-weight:400;color:var(--jet)} .comp td{text-align:right}
+  .opis{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .opi{background:#fff;border:1px solid #e3e7ea;padding:22px} .opi .st{color:var(--orange);letter-spacing:2px} .opi p{font-size:15px;color:#5b6670;margin:8px 0} .opi b{font:700 14px "Open Sans";color:var(--rich)}
+  .dests{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .dest{height:170px;background-size:cover;background-position:center;position:relative;color:#fff;display:flex;align-items:flex-end;padding:18px;cursor:pointer}
+  .dest::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,rgba(17,28,36,.85))}
+  .dest div{position:relative} .dest .em{position:absolute;right:18px;top:12px;font-size:54px;opacity:.9} .dest h3{font-size:21px} .dest small{font-size:13px;color:rgba(255,255,255,.85)}
+  .faq details{border-bottom:1px solid #e3e7ea;padding:16px 0} .faq summary{font:700 17px "Open Sans";color:var(--rich);cursor:pointer;list-style:none;display:flex;justify-content:space-between} .faq summary::after{content:"+";color:var(--orange);font-size:22px} .faq details[open] summary::after{content:"–"} .faq p{color:#5b6670;font-size:16px;margin-top:8px}
+  .foot2{background:var(--rich);color:rgba(255,255,255,.7);padding:50px 0 24px;font-size:14px}
+  .foot2 .cols4{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:28px;margin-bottom:28px}
+  .foot2 h4{color:#fff;font-size:15px;margin-bottom:10px} .foot2 a{display:block;color:rgba(255,255,255,.7);text-decoration:none;padding:3px 0;cursor:pointer} .foot2 a:hover{color:#fff}
+  .foot2 .legal{border-top:1px solid rgba(255,255,255,.1);padding-top:18px;font-size:12px;color:rgba(255,255,255,.5);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+  @media(max-width:900px){.cotiza{grid-template-columns:1fr 1fr}.cotiza .btn{grid-column:1/-1}.difs .wrap,.benef,.planes{grid-template-columns:1fr 1fr}.promos,.opis,.dests,.foot2 .cols4{grid-template-columns:1fr}.hero2 h1{font-size:36px}}
   /* webchat */
   [data-cognigy-webchat-root] [data-cognigy-webchat-toggle]{display:none!important}
 </style>
 </head>
 <body>
-<div class="strip">DEMO · Asistencia Belltech es una marca ficticia para mostrar la plataforma · Belltech powered by NiCE</div>
+<div class="strip">DEMO · Asistencia Belltech es una marca ficticia para mostrar la plataforma · No vende planes ni es una aseguradora · Belltech powered by NiCE</div>
+<div class="util"><div class="wrap">
+  <a href="#faq">Centro de ayuda</a><a href="#viaje">Mi viaje</a><a onclick="llamar()">📞 Llamar desde la web</a><a class="need" onclick="abrirChat('Necesito asistencia')">● Necesito asistencia</a>
+</div></div>
 <header class="top"><div class="wrap">
   <a class="brand" href="#"><img src="assets/logo_blanco.png" alt="Belltech"><span class="sep"></span><span><b>Asistencia</b><small>Asistencia al viajero</small></span></a>
-  <nav><a href="#servicios">Servicios</a><a href="#viaje">Mi viaje</a><a href="#como">Cómo funciona</a><a class="btn" href="#" onclick="abrirChat();return false">Hablar con Valentina</a></nav>
+  <nav><a href="#planes">Planes</a><a href="#coberturas">Coberturas</a><a href="#destinos">Destinos</a><a href="#viaje">Mi viaje</a><a class="btn" href="#" onclick="abrirChat('Necesito asistencia');return false">Necesito asistencia</a></nav>
 </div></header>
 
-<section class="hero"><div class="wrap">
-  <div>
-    <div class="eyebrow">Asistencia al viajero 24/7 · IA conversacional</div>
-    <h1>Estés donde estés, <em>Valentina</em> te resuelve el viaje.</h1>
-    <p>Un médico en tu hotel, una videoconsulta, tu valija perdida o un reintegro: lo pedís por chat o por voz y lo seguís en tiempo real.</p>
-    <div class="ctas">
-      <button class="btn" onclick="abrirChat()">💬 Chatear con Valentina</button>
-      <button class="btn ghost" onclick="llamar()">📞 Llamar ahora</button>
-    </div>
-    <div class="badges"><span>Atención inmediata</span><span>Seguimiento en mapa</span><span>Chat y voz</span></div>
-  </div>
-  <div class="phone">
-    <div class="top"><div class="avatar">V</div><div><b>Valentina</b><small>● en línea</small></div></div>
-    <div class="msg u">Estoy en Miami con fiebre, necesito un médico 🤒</div>
-    <div class="msg v">Ya te identifiqué, Juan. Te mando al Dr. Daniel Ruiz a tu hotel.</div>
-    <div class="msg v">Llega en <b>10 minutos</b>. Seguilo en vivo: <a href="#">Ver en el mapa</a></div>
-    <div class="msg u">¡Genial, gracias! 🙌</div>
+<section class="hero2"><div class="wrap">
+  <div class="eyebrow">Asistencia al viajero · 24 horas · en todo el mundo</div>
+  <h1>Viajá tranquilo: si algo pasa, <em>te asistimos al instante</em>.</h1>
+  <p class="sub">Médicos, videoconsultas, equipaje y reintegros resueltos por chat o por voz con Valentina, nuestra asistente con IA.</p>
+  <form class="cotiza" onsubmit="cotizar(event)">
+    <div><label for="qRes">País de residencia</label><select id="qRes"><option>Argentina</option><option>Uruguay</option><option>Chile</option><option>Paraguay</option></select></div>
+    <div><label for="qDes">Destino</label><select id="qDes"><option value="eeuu">Estados Unidos (Miami)</option><option value="europa">Europa (Madrid, Roma)</option><option value="latam">Latinoamérica</option><option value="nacional">Argentina (Bariloche, Mendoza, CABA)</option><option value="mundo">Todo el mundo</option></select></div>
+    <div><label for="qPax">Pasajeros</label><select id="qPax"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option></select></div>
+    <div><label for="qTipo">Tipo de viaje</label><select id="qTipo"><option value="unico">Un solo viaje</option><option value="anual">Multiviaje anual</option><option value="estudio">Estudios</option></select></div>
+    <div><label>Fechas de viaje</label><div class="fechas"><input id="qIda" type="date" aria-label="Fecha de ida"><input id="qVta" type="date" aria-label="Fecha de vuelta"></div></div>
+    <button class="btn" type="submit">Cotizar</button>
+    <div class="nota">Cotizador de demo: los precios son ilustrativos, calculados en la página. Los topes de cobertura son los de los planes de la demo.</div>
+  </form>
+</div></section>
+
+<div class="difs"><div class="wrap">
+  <div><i>🕑</i><span>Atención 24/7<small>chat, voz y operadores</small></span></div>
+  <div><i>🌎</i><span>Cobertura mundial<small>red de prestadores en cada destino</small></span></div>
+  <div><i>💻</i><span>Telemedicina sin cargo<small>incluida en todos los planes</small></span></div>
+  <div><i>🤖</i><span>Valentina con IA<small>resuelve y te avisa cada cambio</small></span></div>
+</div></div>
+
+<section id="promos" style="padding-bottom:30px"><div class="wrap">
+  <div class="head"><div class="eyebrow">Promociones</div><h2>Viajá con promociones exclusivas <span class="demo-tag">Ejemplo de demo</span></h2></div>
+  <div class="promos">
+    <div class="promo"><b>25% OFF</b><h3>Europa este verano</h3><p>En planes Premium y Elite para viajes a Europa de más de 10 días.</p><button class="btn sm" onclick="preCotizar('europa')">Cotizar Europa</button></div>
+    <div class="promo"><b>2x1</b><h3>Viajá en pareja a Miami</h3><p>El segundo pasajero sin cargo en el plan Plus.</p><button class="btn sm" onclick="preCotizar('eeuu')">Cotizar Miami</button></div>
+    <div class="promo"><b>Anual</b><h3>Multiviaje todo el año</h3><p>Un solo plan para todos tus viajes de hasta 30 días cada uno.</p><button class="btn sm" onclick="preCotizar('mundo','anual')">Cotizar anual</button></div>
   </div>
 </div></section>
 
-<div class="band"><div class="wrap">
-  <strong>Escucha. Entiende. <span>Resuelve.</span></strong>
-  <div class="stats"><div><b>24/7</b>chat y voz</div><div><b>&lt;10 min</b>médico asignado</div><div><b>100%</b>seguimiento en línea</div></div>
-</div></div>
+<section id="coberturas" style="background:var(--smoke)"><div class="wrap">
+  <div class="head"><div class="eyebrow">Por qué viajar con asistencia</div><h2>Un imprevisto en el exterior puede costar miles de dólares</h2><p>Una consulta de guardia en Estados Unidos o una internación en Europa se pagan en el momento. Con Asistencia Belltech, Valentina coordina al prestador y el gasto queda cubierto hasta el tope de tu plan.</p></div>
+  <div class="benef">
+    <div class="ben"><i>📱</i><h4>Mi viaje y la app</h4><div class="m">Gratis</div><p>Plan, coberturas y casos en vivo con tu voucher y DNI.</p></div>
+    <div class="ben"><i>🩺</i><h4>Asistencia médica</h4><div class="m">Hasta USD 1.000.000</div><p>Por enfermedad o accidente, según el plan.</p></div>
+    <div class="ben"><i>💊</i><h4>Preexistencias</h4><div class="m">Hasta USD 3.000</div><p>Primera atención de urgencia por una descompensación aguda.</p></div>
+    <div class="ben"><i>✈️</i><h4>Repatriación sanitaria</h4><div class="m">Hasta USD 250.000</div><p>Con acompañante médico si hace falta.</p></div>
+    <div class="ben"><i>🧳</i><h4>Equipaje</h4><div class="m">Hasta USD 3.000</div><p>Pérdida, y USD 50 por cada 8 h de demora.</p></div>
+    <div class="ben"><i>🦷</i><h4>Odontología de urgencia</h4><div class="m">Hasta USD 1.200</div><p>Dolor o infección que no puede esperar.</p></div>
+    <div class="ben"><i>🏂</i><h4>Deportes</h4><div class="m">Recreativos incluidos</div><p>Los de aventura, con el adicional de deportes.</p></div>
+    <div class="ben"><i>🧾</i><h4>Reintegros</h4><div class="m">Con foto del ticket</div><p>Pedido por chat y comprobantes desde el celular.</p></div>
+  </div>
+</div></section>
 
-<section id="servicios"><div class="wrap">
-  <div class="head"><div class="eyebrow">Servicios</div><h2>Todo lo que necesitás en tu viaje, con una sola conversación</h2><p>Valentina orquesta cada servicio de punta a punta: lo crea, te avisa cada cambio y te deja modificarlo o cancelarlo cuando quieras.</p></div>
+<section id="planes"><div class="wrap">
+  <div class="head"><div class="eyebrow">Planes</div><h2 id="plTit">Elegí el plan para tu viaje</h2><p id="plSub">Todos incluyen telemedicina sin cargo, asistencia 24 horas y Mi viaje. Cotizá arriba para ver el precio de tu viaje.</p></div>
+  <div class="planes" id="plGrid"></div>
+  <h3 style="margin:34px 0 12px;color:var(--rich)">Compará los topes de cobertura</h3>
+  <div class="comp"><table id="plComp"></table></div>
+</div></section>
+
+<section id="servicios" style="background:var(--smoke)"><div class="wrap">
+  <div class="head"><div class="eyebrow">¿Ya estás de viaje?</div><h2>Pedí asistencia en una sola conversación</h2><p>Valentina crea cada servicio, te avisa por mail cada cambio y te deja modificarlo o cancelarlo cuando quieras.</p></div>
   <div class="grid">
-    <div class="card"><div class="ic">🩺</div><h3>Asistencia médica</h3><p>Médico a domicilio o turno en una clínica de la red, con el profesional en camino visible en el mapa.</p><button class="btn sm" onclick="abrirChat('Necesito un médico')">Pedir un médico</button></div>
+    <div class="card"><div class="ic">🩺</div><h3>Asistencia médica</h3><p>Médico a domicilio o turno en un centro médico de la red, con el profesional en camino visible en el mapa.</p><button class="btn sm" onclick="abrirChat('Necesito un médico')">Pedir un médico</button></div>
     <div class="card"><div class="ic">💻</div><h3>Telemedicina</h3><p>Videoconsulta inmediata desde el celular, con la receta digital al terminar.</p><button class="btn sm" onclick="abrirChat('Quiero una videoconsulta con un médico')">Iniciar videoconsulta</button></div>
     <div class="card"><div class="ic">🧳</div><h3>Equipaje perdido o demorado</h3><p>Denunciás la valija en un minuto y te calculamos la indemnización por cada tramo de demora.</p><button class="btn sm" onclick="abrirChat('Se me perdió la valija')">Denunciar equipaje</button></div>
-    <div class="card"><div class="ic">🧾</div><h3>Reintegros</h3><p>Pediste un gasto de tu bolsillo: subís la foto del comprobante y lo validamos contra tu plan.</p><button class="btn sm" onclick="abrirChat('Quiero pedir un reintegro de gastos')">Pedir reintegro</button></div>
-    <div class="card"><div class="ic">🛡️</div><h3>Mi plan y coberturas</h3><p>Consultá tu voucher, fechas del viaje, topes de cobertura y el estado de tus casos.</p><button class="btn sm" onclick="abrirChat('¿Qué cubre mi plan?')">Consultar mi plan</button></div>
-    <div class="card"><div class="ic">🎧</div><h3>Hablar con una persona</h3><p>Si lo preferís, Valentina te deriva con un agente con todo el contexto de tu caso.</p><button class="btn sm" onclick="abrirChat('Quiero hablar con una persona')">Hablar con un agente</button></div>
+    <div class="card"><div class="ic">🧾</div><h3>Reintegros</h3><p>Pagaste un gasto de tu bolsillo: subís la foto del comprobante y lo validamos contra tu plan.</p><button class="btn sm" onclick="abrirChat('Quiero pedir un reintegro de gastos')">Pedir reintegro</button></div>
+    <div class="card"><div class="ic">🛂</div><h3>Robo de documentos</h3><p>Te orientamos con la denuncia y el consulado más cercano para el documento provisorio.</p><button class="btn sm" onclick="abrirChat('Me robaron el pasaporte')">Pedir ayuda</button></div>
+    <div class="card"><div class="ic">🎧</div><h3>Hablar con una persona</h3><p>Si lo preferís, Valentina te deriva con un operador con todo el contexto de tu caso.</p><button class="btn sm" onclick="abrirChat('Quiero hablar con una persona')">Hablar con un operador</button></div>
   </div>
 </div></section>
 
@@ -208,20 +284,50 @@
   </div>
 </div></section>
 
-<section id="como"><div class="wrap">
-  <div class="head"><div class="eyebrow">Cómo funciona</div><h2>Una conversación, cero formularios</h2></div>
-  <div class="steps">
-    <div class="step"><h4>Contale qué pasó</h4><p>Por chat o por voz, en tus palabras. Valentina te identifica con tu voucher y DNI.</p></div>
-    <div class="step"><h4>Valentina lo resuelve</h4><p>Asigna el prestador, agenda la videoconsulta, registra la denuncia o inicia el reintegro.</p></div>
-    <div class="step"><h4>Seguilo en vivo</h4><p>Recibís el link al mapa, ves cada cambio en Mi viaje y podés modificar o cancelar cuando quieras.</p></div>
+<section id="opiniones" style="background:var(--smoke)"><div class="wrap">
+  <div class="head"><div class="eyebrow">Opiniones</div><h2>Qué dicen los viajeros <span class="demo-tag">Opiniones ficticias de demo</span></h2></div>
+  <div class="opis">
+    <div class="opi"><div class="st">★★★★★</div><p>“Me descompuse en Miami a la noche y en 10 minutos tenía un médico en el hotel. Lo seguí en el mapa.”</p><b>Viajero de ejemplo · Miami</b></div>
+    <div class="opi"><div class="st">★★★★★</div><p>“La valija no llegó a Madrid. Hice la denuncia por chat y ya sabía cuánto me correspondía por la demora.”</p><b>Viajera de ejemplo · Madrid</b></div>
+    <div class="opi"><div class="st">★★★★☆</div><p>“Pedí el reintegro de la farmacia desde el celular y me avisaron por mail cuando lo aprobaron.”</p><b>Viajero de ejemplo · Bariloche</b></div>
   </div>
 </div></section>
 
-<div class="cta"><div class="wrap"><h2>¿Estás de viaje y necesitás ayuda?</h2><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" onclick="abrirChat()">💬 Escribile a Valentina</button><button class="btn" onclick="llamar()">📞 Llamar</button></div></div></div>
+<section id="destinos"><div class="wrap">
+  <div class="head"><div class="eyebrow">Destinos</div><h2>Asistencia para cada destino</h2><p>Red de prestadores de la demo en estas ciudades: tocá una para cotizar.</p></div>
+  <div class="dests">
+    <div class="dest" onclick="preCotizar('eeuu')" style="background:linear-gradient(135deg,#ff6418,#ff3d7f)"><span class="em">🌴</span><div><h3>Miami</h3><small>Recomendado: plan Premium o Elite</small></div></div>
+    <div class="dest" onclick="preCotizar('europa')" style="background:linear-gradient(135deg,#c0392b,#e8a317)"><span class="em">🏛️</span><div><h3>Madrid</h3><small>Schengen: cobertura mínima de EUR 30.000</small></div></div>
+    <div class="dest" onclick="preCotizar('europa')" style="background:linear-gradient(135deg,#8e5b3a,#e0a96d)"><span class="em">🏟️</span><div><h3>Roma</h3><small>Schengen: cobertura mínima de EUR 30.000</small></div></div>
+    <div class="dest" onclick="preCotizar('nacional')" style="background:linear-gradient(135deg,#1d6fa3,#18b2ff)"><span class="em">🏔️</span><div><h3>Bariloche</h3><small>Esquí recreativo incluido</small></div></div>
+    <div class="dest" onclick="preCotizar('nacional')" style="background:linear-gradient(135deg,#6b2d5c,#c0392b)"><span class="em">🍇</span><div><h3>Mendoza</h3><small>Montaña con el adicional de deportes</small></div></div>
+    <div class="dest" onclick="preCotizar('nacional')" style="background:linear-gradient(135deg,#18b2ff,#111c24)"><span class="em">🌆</span><div><h3>Buenos Aires</h3><small>Para viajeros del interior y del exterior</small></div></div>
+  </div>
+</div></section>
 
-<footer><div class="wrap">
-  <div><img src="assets/logo_blanco.png" alt="Belltech"> &nbsp; Asistencia Belltech · Demo de Belltech · <a onclick="document.getElementById('guia').classList.add('on')">Guía del presentador</a> · <a href="" id="lnkVivo" target="_blank" rel="noopener">Valentina en vivo</a> · <span class="ver" id="ver"></span></div>
-  <div class="pw">powered by <img src="assets/nice.png" alt="NiCE"></div>
+<section id="faq" style="background:var(--smoke)"><div class="wrap" style="max-width:860px">
+  <div class="head"><div class="eyebrow">Centro de ayuda</div><h2>Preguntas frecuentes</h2></div>
+  <div class="faq">
+    <details><summary>¿Qué hago si necesito un médico durante el viaje?</summary><p>Antes de pagar nada, escribile o llamá a Valentina. Te identifica con tu voucher y DNI y coordina médico a domicilio, turno en un centro de la red o videoconsulta.</p></details>
+    <details><summary>¿La telemedicina tiene costo?</summary><p>No. La videoconsulta está incluida en todos los planes y, si el médico indica medicación, la receta digital te llega por mail.</p></details>
+    <details><summary>¿Qué hago si mi valija no llegó?</summary><p>Hacé el reclamo en la aerolínea y pedí el número PIR. Después avisale a Valentina: por demora pagamos USD 50 por cada tramo de 8 horas, hasta el tope del plan.</p></details>
+    <details><summary>¿Cómo pido un reintegro?</summary><p>Contale a Valentina el concepto y el monto. Te da un número de reintegro y un link para subir las fotos de los comprobantes. Tenés 90 días desde el fin del viaje.</p></details>
+    <details><summary>¿Cubren enfermedades preexistentes?</summary><p>Solo la primera atención de urgencia por una descompensación aguda e imprevista, hasta USD 3.000 en todos los planes.</p></details>
+    <details><summary>¿Están cubiertos los deportes?</summary><p>Los recreativos sí (caminatas, bicicleta, esquí en pista). Los de aventura, como parapente, buceo o esquí fuera de pista, con el adicional de deportes.</p></details>
+    <details><summary>¿Qué pasa si me roban el pasaporte?</summary><p>Hacé la denuncia policial y comunicate con el consulado. Valentina te pasa la dirección y el teléfono del más cercano.</p></details>
+  </div>
+</div></section>
+
+<div class="cta"><div class="wrap"><h2>¿Estás de viaje y necesitás ayuda?</h2><div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn" onclick="abrirChat('Necesito asistencia')">💬 Escribile a Valentina</button><button class="btn" onclick="llamar()">📞 Llamar</button></div></div></div>
+
+<footer class="foot2"><div class="wrap">
+  <div class="cols4">
+    <div><img src="assets/logo_blanco.png" alt="Belltech" style="height:26px"><p style="margin-top:12px">Asistencia Belltech: demo de asistencia al viajero con IA conversacional de NiCE Cognigy y datos en BCM.</p></div>
+    <div><h4>Servicios</h4><a href="#planes">Planes</a><a href="#coberturas">Coberturas</a><a href="#destinos">Destinos</a><a href="#promos">Promociones</a></div>
+    <div><h4>Ayuda</h4><a href="#faq">Preguntas frecuentes</a><a href="#viaje">Mi viaje</a><a onclick="abrirChat('Necesito asistencia')">Necesito asistencia</a><a onclick="llamar()">Llamar desde la web</a></div>
+    <div><h4>Demo</h4><a onclick="document.getElementById('guia').classList.add('on')">Guía del presentador</a><a href="" id="lnkVivo" target="_blank" rel="noopener">Valentina en vivo</a><span class="ver" id="ver"></span></div>
+  </div>
+  <div class="legal"><span>© 2026 Belltech · DEMO: Asistencia Belltech es una marca ficticia. No es una aseguradora, no vende planes y los precios, promociones y opiniones son ilustrativos.</span><span class="pw">powered by <img src="assets/nice.png" alt="NiCE"></span></div>
 </div></footer>
 
 <div class="fab" id="fab">
@@ -452,6 +558,51 @@ async function llamar() {
     setTimeout(() => { if (!visto) { clearInterval(w); fin(); } }, 45000);
   } catch (_) { fin(); }
 }
+</script>
+<script>
+// ---------- v1.5: planes y cotizador de demo (precios ilustrativos; topes = coberturas de la demo en BCM) ----------
+const PLANES = [
+  { n: 'Esencial', d: 6, t: { medica: 40000, odontologia: 300, medicamentos: 500, equipaje_demora: 100, equipaje_perdida: 600, reintegro_max: 40000, repatriacion: 20000 } },
+  { n: 'Plus', d: 10, t: { medica: 100000, odontologia: 500, medicamentos: 800, equipaje_demora: 200, equipaje_perdida: 1200, reintegro_max: 100000, repatriacion: 50000 } },
+  { n: 'Premium', d: 16, top: true, t: { medica: 250000, odontologia: 800, medicamentos: 1500, equipaje_demora: 300, equipaje_perdida: 2000, reintegro_max: 250000, repatriacion: 100000 } },
+  { n: 'Elite', d: 28, t: { medica: 1000000, odontologia: 1200, medicamentos: 3000, equipaje_demora: 500, equipaje_perdida: 3000, reintegro_max: 1000000, repatriacion: 250000 } },
+];
+const FX = { eeuu: 1.4, europa: 1.2, latam: 1, nacional: .6, mundo: 1.5 };
+const DEST = { eeuu: 'Estados Unidos', europa: 'Europa', latam: 'Latinoamérica', nacional: 'Argentina', mundo: 'todo el mundo' };
+const fmt = (n) => 'USD ' + Math.round(n).toLocaleString('es-AR');
+const iso = (d) => d.toISOString().slice(0, 10);
+(function () { const a = new Date(Date.now() + 14 * 864e5), b = new Date(Date.now() + 24 * 864e5); qIda.value = iso(a); qVta.value = iso(b); })();
+function cotizacion() {
+  const dias = Math.max(1, Math.round((new Date(qVta.value) - new Date(qIda.value)) / 864e5) + 1 || 10);
+  const pax = +qPax.value || 1, tipo = qTipo.value, fx = FX[qDes.value] || 1;
+  return { dias, pax, tipo, fx, des: qDes.value };
+}
+function precio(p, c) {
+  if (c.tipo === 'anual') return p.d * 95 * c.fx * c.pax;
+  return p.d * c.dias * c.fx * c.pax * (c.tipo === 'estudio' ? .85 : 1);
+}
+function pintarPlanes(c) {
+  plGrid.innerHTML = PLANES.map((p) => `<div class="plan${p.top ? ' top' : ''}">${p.top ? '<span class="rib">El más elegido</span>' : ''}
+    <h3>${p.n}</h3>
+    <div class="pr">${c ? fmt(precio(p, c)) : 'desde ' + fmt(p.d * 7)} <small>${c ? (c.tipo === 'anual' ? 'por año' : 'total') : '7 días, 1 pasajero'}</small></div>
+    <ul><li>Asistencia médica <b>${fmt(p.t.medica)}</b></li><li>Repatriación <b>${fmt(p.t.repatriacion)}</b></li><li>Pérdida de equipaje <b>${fmt(p.t.equipaje_perdida)}</b></li><li>Medicamentos <b>${fmt(p.t.medicamentos)}</b></li><li>Telemedicina <b>Sin cargo</b></li></ul>
+    <button class="btn sm${p.top ? '' : ' line'}" onclick="abrirChat('Quiero saber qué cubre el plan ${p.n}')">Consultar con Valentina</button></div>`).join('');
+  const filas = [['Asistencia médica', 'medica'], ['Odontología de urgencia', 'odontologia'], ['Medicamentos', 'medicamentos'], ['Demora de equipaje', 'equipaje_demora'], ['Pérdida de equipaje', 'equipaje_perdida'], ['Tope de reintegros', 'reintegro_max'], ['Repatriación sanitaria', 'repatriacion']];
+  plComp.innerHTML = '<tr><th>Cobertura</th>' + PLANES.map((p) => `<th>${p.n}</th>`).join('') + '</tr>'
+    + filas.map(([n, k]) => `<tr><td>${n}</td>${PLANES.map((p) => `<td>${fmt(p.t[k])}</td>`).join('')}</tr>`).join('')
+    + '<tr><td>Telemedicina</td>' + PLANES.map(() => '<td>Sin cargo</td>').join('') + '</tr>'
+    + '<tr><td>Preexistencias (urgencia)</td>' + PLANES.map(() => '<td>USD 3.000</td>').join('') + '</tr>';
+}
+function cotizar(e) {
+  if (e) e.preventDefault();
+  const c = cotizacion();
+  plTit.innerHTML = `Tu cotización para ${DEST[c.des]} <span class="demo-tag">Precios de demo</span>`;
+  plSub.textContent = c.tipo === 'anual' ? `Multiviaje anual · ${c.pax} pasajero(s) · viajes de hasta 30 días cada uno.` : `${c.dias} días · ${c.pax} pasajero(s) · ${c.tipo === 'estudio' ? 'viaje de estudios' : 'un solo viaje'}.`;
+  pintarPlanes(c);
+  document.getElementById('planes').scrollIntoView({ behavior: 'smooth' });
+}
+function preCotizar(des, tipo) { qDes.value = des; if (tipo) qTipo.value = tipo; cotizar(); }
+pintarPlanes(null);
 </script>
 </body>
 </html>
